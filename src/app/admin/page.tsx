@@ -1,0 +1,420 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { getBrowserClient, hasSupabase } from "@/lib/supabase";
+import { SIZES } from "@/lib/types";
+
+type Row = Record<string, string | number | boolean | null>;
+type Field = { key: string; label: string; type?: "text" | "textarea" | "number"; half?: boolean };
+
+const TABS = [
+  { id: "profile", label: "老師簡介" },
+  { id: "stats", label: "數據" },
+  { id: "milestones", label: "成果時間軸" },
+  { id: "values", label: "三個價值" },
+  { id: "courses", label: "課程" },
+  { id: "partners", label: "合作機構" },
+  { id: "stories", label: "學員分享" },
+] as const;
+type TabId = (typeof TABS)[number]["id"];
+
+type Notify = (msg: string, err?: boolean) => void;
+
+async function uploadAsset(db: SupabaseClient, file: File, folder: string): Promise<string> {
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+  const up = await db.storage.from("assets").upload(path, file, { contentType: file.type });
+  if (up.error) throw up.error;
+  return db.storage.from("assets").getPublicUrl(path).data.publicUrl;
+}
+
+/* ---------- 登入 ---------- */
+function Login({ db, onDone, notify }: { db: SupabaseClient; onDone: () => void; notify: Notify }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const { error } = await db.auth.signInWithPassword({ email, password });
+    setBusy(false);
+    if (error) notify("登入失敗：" + error.message, true);
+    else onDone();
+  }
+  return (
+    <form className="login" onSubmit={submit}>
+      <h1>後台登入</h1>
+      <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
+      <input type="password" placeholder="密碼" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+      <button className="b" disabled={busy}>{busy ? "登入中…" : "登入"}</button>
+    </form>
+  );
+}
+
+/* ---------- 老師簡介（單筆） ---------- */
+const PROFILE_FIELDS: Field[] = [
+  { key: "name", label: "姓名（首頁大字）", half: true },
+  { key: "name_suffix", label: "稱謂", half: true },
+  { key: "eyebrow_en", label: "首頁小標（英文）", half: true },
+  { key: "eyebrow_zh", label: "首頁小標（中文）", half: true },
+  { key: "tagline", label: "首頁主標語（可換行）", type: "textarea" },
+  { key: "intro", label: "首頁簡介", type: "textarea" },
+  { key: "bio_name", label: "簡介卡：姓名" },
+  { key: "bio_titles", label: "簡介卡：職稱（一行一個）", type: "textarea" },
+  { key: "bio", label: "簡介卡：經歷與理念", type: "textarea" },
+  { key: "share_title", label: "企業分享：標題" },
+  { key: "share_desc", label: "企業分享：說明", type: "textarea" },
+  { key: "footer", label: "頁尾文字" },
+];
+
+function ProfileEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
+  const [row, setRow] = useState<Row | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    db.from("profile").select("*").eq("id", 1).maybeSingle().then(({ data, error }) => {
+      if (error) notify(error.message, true);
+      setRow((data as Row) ?? { id: 1 });
+    });
+  }, [db, notify]);
+  if (!row) return <p>載入中…</p>;
+  const set = (k: string, v: string) => setRow({ ...row, [k]: v });
+  async function save() {
+    setBusy(true);
+    const { error } = await db.from("profile").upsert({ ...row, id: 1 });
+    setBusy(false);
+    notify(error ? error.message : "已儲存（網站約 1 分鐘內更新）", !!error);
+  }
+  async function pickImage(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file || !row) return;
+    try {
+      const url = await uploadAsset(db, file, "hero");
+      set("hero_image_url", url);
+      notify("照片已上傳，記得按「儲存」");
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "上傳失敗", true);
+    }
+  }
+  return (
+    <div className="row">
+      <div className="f">
+        <label>首頁照片</label>
+        {row.hero_image_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={String(row.hero_image_url)} alt="" style={{ width: 160, display: "block", marginBottom: 8 }} />
+        ) : null}
+        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={pickImage} />
+      </div>
+      <div className="grid2">
+        {PROFILE_FIELDS.filter((f) => f.half).map((f) => (
+          <div className="f" key={f.key}>
+            <label>{f.label}</label>
+            <input type="text" value={String(row[f.key] ?? "")} onChange={(e) => set(f.key, e.target.value)} />
+          </div>
+        ))}
+      </div>
+      {PROFILE_FIELDS.filter((f) => !f.half).map((f) => (
+        <div className="f" key={f.key}>
+          <label>{f.label}</label>
+          {f.type === "textarea" ? (
+            <textarea value={String(row[f.key] ?? "")} onChange={(e) => set(f.key, e.target.value)} />
+          ) : (
+            <input type="text" value={String(row[f.key] ?? "")} onChange={(e) => set(f.key, e.target.value)} />
+          )}
+        </div>
+      ))}
+      <div className="actions"><button className="b" onClick={save} disabled={busy}>{busy ? "儲存中…" : "儲存"}</button></div>
+    </div>
+  );
+}
+
+/* ---------- 一般清單（數據、成果、價值、課程、合作） ---------- */
+const LISTS: Record<string, { table: string; fields: Field[]; blank: Row; hint?: string }> = {
+  stats: {
+    table: "stats",
+    fields: [
+      { key: "value", label: "數字", half: true },
+      { key: "suffix", label: "後綴（例如 萬+、+）", half: true },
+      { key: "label", label: "說明文字" },
+      { key: "sort", label: "排序（小的在前）", type: "number", half: true },
+    ],
+    blank: { value: "", suffix: "", label: "", sort: 99 },
+  },
+  milestones: {
+    table: "milestones",
+    hint: "「年份」留空的項目會放在「其他重要成果」。同一年份的項目請排序相鄰，網站會自動合併。",
+    fields: [
+      { key: "year", label: "年份（可留空）", half: true },
+      { key: "sort", label: "排序（小的在前）", type: "number", half: true },
+      { key: "title", label: "標題" },
+      { key: "description", label: "說明", type: "textarea" },
+    ],
+    blank: { year: "", title: "", description: "", sort: 99 },
+  },
+  values: {
+    table: "values",
+    fields: [
+      { key: "title", label: "標題" },
+      { key: "description", label: "說明", type: "textarea" },
+      { key: "sort", label: "排序（小的在前）", type: "number", half: true },
+    ],
+    blank: { title: "", description: "", sort: 99 },
+  },
+  courses: {
+    table: "courses",
+    fields: [
+      { key: "title", label: "課程名稱" },
+      { key: "description", label: "課程說明", type: "textarea" },
+      { key: "sort", label: "排序（小的在前）", type: "number", half: true },
+    ],
+    blank: { title: "", description: "", sort: 99 },
+  },
+  partners: {
+    table: "partners",
+    fields: [
+      { key: "name", label: "機構名稱" },
+      { key: "sort", label: "排序（小的在前）", type: "number", half: true },
+    ],
+    blank: { name: "", sort: 99 },
+  },
+};
+
+function ListEditor({ db, kind, notify }: { db: SupabaseClient; kind: string; notify: Notify }) {
+  const cfg = LISTS[kind];
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const load = useCallback(async () => {
+    const { data, error } = await db.from(cfg.table).select("*").order("sort").order("id");
+    if (error) notify(error.message, true);
+    setRows((data as Row[]) ?? []);
+  }, [db, cfg.table, notify]);
+  useEffect(() => { setRows(null); load(); }, [load]);
+
+  if (!rows) return <p>載入中…</p>;
+  const edit = (i: number, k: string, v: string | number) => setRows(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+  async function save(i: number) {
+    const r = { ...rows![i] };
+    const { error } = await db.from(cfg.table).update(r).eq("id", r.id as number);
+    notify(error ? error.message : "已儲存", !!error);
+  }
+  async function remove(i: number) {
+    const r = rows![i];
+    if (!confirm("確定要刪除這一筆嗎？")) return;
+    const { error } = await db.from(cfg.table).delete().eq("id", r.id as number);
+    if (error) return notify(error.message, true);
+    notify("已刪除");
+    load();
+  }
+  async function add() {
+    const { error } = await db.from(cfg.table).insert(cfg.blank);
+    if (error) return notify(error.message, true);
+    load();
+  }
+  return (
+    <div>
+      {cfg.hint && <p style={{ color: "var(--mut-d)", fontSize: 14 }}>{cfg.hint}</p>}
+      {rows.map((r, i) => (
+        <div className="row" key={String(r.id)}>
+          <div className="grid2">
+            {cfg.fields.filter((f) => f.half).map((f) => (
+              <div className="f" key={f.key}>
+                <label>{f.label}</label>
+                <input
+                  type={f.type === "number" ? "number" : "text"}
+                  value={String(r[f.key] ?? "")}
+                  onChange={(e) => edit(i, f.key, f.type === "number" ? Number(e.target.value) : e.target.value)}
+                />
+              </div>
+            ))}
+          </div>
+          {cfg.fields.filter((f) => !f.half).map((f) => (
+            <div className="f" key={f.key}>
+              <label>{f.label}</label>
+              {f.type === "textarea" ? (
+                <textarea value={String(r[f.key] ?? "")} onChange={(e) => edit(i, f.key, e.target.value)} />
+              ) : (
+                <input type="text" value={String(r[f.key] ?? "")} onChange={(e) => edit(i, f.key, e.target.value)} />
+              )}
+            </div>
+          ))}
+          <div className="actions">
+            <button className="b" onClick={() => save(i)}>儲存</button>
+            <button className="b danger" onClick={() => remove(i)}>刪除</button>
+          </div>
+        </div>
+      ))}
+      <button className="b ghost" onClick={add}>＋ 新增一筆</button>
+    </div>
+  );
+}
+
+/* ---------- 學員分享（審核） ---------- */
+const STATUS_LABEL: Record<string, string> = { pending: "待審核", published: "已上架", hidden: "已下架" };
+
+function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [filter, setFilter] = useState<string>("all");
+  const load = useCallback(async () => {
+    const { data, error } = await db.from("stories").select("*").order("created_at", { ascending: false });
+    if (error) notify(error.message, true);
+    setRows((data as Row[]) ?? []);
+  }, [db, notify]);
+  useEffect(() => { load(); }, [load]);
+  if (!rows) return <p>載入中…</p>;
+
+  const edit = (id: number, k: string, v: string | number | boolean) =>
+    setRows(rows.map((r) => (r.id === id ? { ...r, [k]: v } : r)));
+  async function save(id: number) {
+    const r = { ...rows!.find((x) => x.id === id)! };
+    delete r.created_at;
+    const { error } = await db.from("stories").update(r).eq("id", id);
+    notify(error ? error.message : "已儲存", !!error);
+  }
+  async function setStatus(id: number, status: string) {
+    const r = rows!.find((x) => x.id === id)!;
+    if (status === "published" && !r.consent) return notify("對方沒有勾選同意公開，不能上架", true);
+    const { error } = await db.from("stories").update({ status }).eq("id", id);
+    if (error) return notify(error.message, true);
+    notify(status === "published" ? "已上架（網站約 1 分鐘內更新）" : "已更新狀態");
+    load();
+  }
+  async function remove(id: number) {
+    if (!confirm("確定要刪除這筆分享嗎？無法復原。")) return;
+    const { error } = await db.from("stories").delete().eq("id", id);
+    if (error) return notify(error.message, true);
+    notify("已刪除");
+    load();
+  }
+  async function changeLogo(id: number, e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      edit(id, "logo_url", await uploadAsset(db, file, "logos"));
+      notify("Logo 已上傳，記得按「儲存」");
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "上傳失敗", true);
+    }
+  }
+  async function add() {
+    const { error } = await db.from("stories").insert({ company: "新的公司", consent: true, status: "hidden", sort: 0 });
+    if (error) return notify(error.message, true);
+    load();
+  }
+  const shown = rows.filter((r) => filter === "all" || r.status === filter);
+  return (
+    <div>
+      <div className="tabs" style={{ border: 0, paddingBottom: 0 }}>
+        {["all", "pending", "published", "hidden"].map((s) => (
+          <button key={s} className={"tab" + (filter === s ? " on" : "")} onClick={() => setFilter(s)}>
+            {s === "all" ? "全部" : STATUS_LABEL[s]}（{s === "all" ? rows.length : rows.filter((r) => r.status === s).length}）
+          </button>
+        ))}
+      </div>
+      {shown.map((r) => {
+        const id = r.id as number;
+        return (
+          <div className="row" key={id}>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <span className={"badge " + r.status}>{STATUS_LABEL[String(r.status)]}</span>
+              <span className="badge">{r.consent ? "已勾同意公開" : "未同意公開"}</span>
+              <span style={{ fontSize: 12, color: "var(--mut-d)" }}>{String(r.created_at ?? "").slice(0, 16).replace("T", " ")}</span>
+            </div>
+            <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+              <div className="thumb">
+                {r.logo_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={String(r.logo_url)} alt="" />
+                ) : <span style={{ color: "#999", fontSize: 12 }}>無 Logo</span>}
+              </div>
+              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => changeLogo(id, e)} />
+            </div>
+            <div className="grid2">
+              <div className="f"><label>公司名稱</label><input type="text" value={String(r.company ?? "")} onChange={(e) => edit(id, "company", e.target.value)} /></div>
+              <div className="f"><label>產業</label><input type="text" value={String(r.industry ?? "")} onChange={(e) => edit(id, "industry", e.target.value)} /></div>
+              <div className="f"><label>公司規模</label>
+                <select value={String(r.size ?? "")} onChange={(e) => edit(id, "size", e.target.value)}>
+                  <option value="">（未填）</option>
+                  {SIZES.map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </div>
+              <div className="f"><label>排序（小的在前，0 代表依時間）</label><input type="number" value={Number(r.sort ?? 0)} onChange={(e) => edit(id, "sort", Number(e.target.value))} /></div>
+              <div className="f"><label>負責人姓名</label><input type="text" value={String(r.person_name ?? "")} onChange={(e) => edit(id, "person_name", e.target.value)} /></div>
+              <div className="f"><label>職稱</label><input type="text" value={String(r.person_title ?? "")} onChange={(e) => edit(id, "person_title", e.target.value)} /></div>
+            </div>
+            <div className="f"><label>學習心得</label><textarea value={String(r.quote ?? "")} onChange={(e) => edit(id, "quote", e.target.value)} /></div>
+            <div className="actions">
+              <button className="b ghost" onClick={() => save(id)}>儲存修改</button>
+              {r.status !== "published" && <button className="b" onClick={() => setStatus(id, "published")}>上架</button>}
+              {r.status === "published" && <button className="b ghost" onClick={() => setStatus(id, "hidden")}>下架</button>}
+              {r.status === "pending" && <button className="b ghost" onClick={() => setStatus(id, "hidden")}>不上架</button>}
+              <button className="b danger" onClick={() => remove(id)}>刪除</button>
+            </div>
+          </div>
+        );
+      })}
+      {shown.length === 0 && <p style={{ color: "var(--mut-d)" }}>目前沒有資料。</p>}
+      <button className="b ghost" onClick={add}>＋ 手動新增一筆（預設不上架）</button>
+    </div>
+  );
+}
+
+/* ---------- 主頁面 ---------- */
+export default function AdminPage() {
+  const [state, setState] = useState<"loading" | "login" | "noadmin" | "ok">("loading");
+  const [email, setEmail] = useState("");
+  const [tab, setTab] = useState<TabId>("stories");
+  const [toast, setToast] = useState<{ msg: string; err: boolean } | null>(null);
+  const notify: Notify = useCallback((msg, err = false) => {
+    setToast({ msg, err });
+    setTimeout(() => setToast(null), 3200);
+  }, []);
+
+  const check = useCallback(async () => {
+    const db = getBrowserClient();
+    const { data } = await db.auth.getSession();
+    if (!data.session) return setState("login");
+    setEmail(data.session.user.email ?? "");
+    const { data: a } = await db.from("admins").select("email").limit(1);
+    setState(a && a.length > 0 ? "ok" : "noadmin");
+  }, []);
+  useEffect(() => { if (hasSupabase) check(); }, [check]);
+
+  if (!hasSupabase) {
+    return <div className="adm"><p>尚未設定 Supabase 環境變數（NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY）。</p></div>;
+  }
+  const db = getBrowserClient();
+  async function logout() { await db.auth.signOut(); setState("login"); }
+
+  return (
+    <div className="adm">
+      {state === "loading" && <p>載入中…</p>}
+      {state === "login" && <Login db={db} onDone={check} notify={notify} />}
+      {state === "noadmin" && (
+        <div className="login">
+          <h1>沒有管理權限</h1>
+          <p style={{ color: "var(--mut-d)" }}>{email} 不在管理員名單中。請用管理員帳號登入。</p>
+          <button className="b" onClick={logout}>登出</button>
+        </div>
+      )}
+      {state === "ok" && (
+        <>
+          <div className="top">
+            <div><h1>網站後台</h1><div style={{ fontSize: 13, color: "var(--mut-d)" }}>{email}</div></div>
+            <div className="actions">
+              <a className="b ghost" href="/" target="_blank" style={{ display: "inline-flex", alignItems: "center" }}>查看網站</a>
+              <button className="b ghost" onClick={logout}>登出</button>
+            </div>
+          </div>
+          <div className="tabs">
+            {TABS.map((t) => (
+              <button key={t.id} className={"tab" + (tab === t.id ? " on" : "")} onClick={() => setTab(t.id)}>{t.label}</button>
+            ))}
+          </div>
+          {tab === "profile" && <ProfileEditor db={db} notify={notify} />}
+          {tab === "stories" && <StoriesEditor db={db} notify={notify} />}
+          {tab !== "profile" && tab !== "stories" && <ListEditor key={tab} db={db} kind={tab} notify={notify} />}
+        </>
+      )}
+      {toast && <div className={"toast" + (toast.err ? " err" : "")} role="status">{toast.msg}</div>}
+    </div>
+  );
+}
