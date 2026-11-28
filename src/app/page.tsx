@@ -167,7 +167,7 @@ export default async function Home() {
         <h2 className="h2">{profile.share_title}</h2>
         <p style={{ margin: "14px 0 0", fontSize: 15, color: "var(--mut-d)" }}>{profile.share_desc}</p>
         <div className="stories">
-          {stories.map((s) => (
+          {stories.slice(0, 3).map((s) => (
             <StoryCard key={s.id} s={s} />
           ))}
           <div className="card invite">
@@ -184,7 +184,10 @@ export default async function Home() {
             <div className="who">負責人姓名　·　職稱</div>
           </div>
         </div>
-        <a className="btn" href="/share" style={{ marginTop: 28 }}>
+        <a className="btn" href="/stories" style={{ marginTop: 28 }}>
+          查看全部學員分享
+        </a>
+        <a className="btn ghost" href="/share" style={{ marginTop: 12 }}>
           分享我的企業與學習心得
         </a>
         <div className="note">經審核後刊登。送出即表示同意公開顯示您填寫的內容。</div>
@@ -202,7 +205,7 @@ export default async function Home() {
         <a href="#about">關於</a>
         <a href="#courses">課程</a>
         <a href="#partners">合作</a>
-        <a href="#share">分享</a>
+        <a href="/stories">分享</a>
       </nav>
     </div>
   );

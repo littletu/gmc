@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { getBrowserClient, hasSupabase } from "@/lib/supabase";
-import { SIZES } from "@/lib/types";
+import { SIZES, REGIONS } from "@/lib/types";
 
 const MAX_LOGO = 2 * 1024 * 1024;
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -42,6 +42,7 @@ export default function ShareForm() {
         company,
         industry: String(f.get("industry") || "").trim(),
         size: String(f.get("size") || ""),
+        region: String(f.get("region") || ""),
         person_name: String(f.get("person_name") || "").trim(),
         person_title: String(f.get("person_title") || "").trim(),
         quote: String(f.get("quote") || "").trim(),
@@ -76,6 +77,15 @@ export default function ShareForm() {
       <div className="field">
         <label htmlFor="industry">產業</label>
         <input id="industry" name="industry" type="text" maxLength={40} />
+      </div>
+      <div className="field">
+        <label htmlFor="region">公司所在地區</label>
+        <select id="region" name="region" defaultValue="">
+          <option value="">請選擇</option>
+          {REGIONS.map((r) => (
+            <option key={r} value={r}>{r}</option>
+          ))}
+        </select>
       </div>
       <div className="field">
         <label htmlFor="size">公司規模</label>

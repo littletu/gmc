@@ -25,6 +25,7 @@ export type Story = {
   company: string;
   industry: string;
   size: string;
+  region: string;
   person_name: string;
   person_title: string;
   quote: string;
@@ -37,3 +38,4 @@ export type Story = {
 
 export const SIZES = ["1-10人", "11-50人", "51-200人", "200人以上"];
 export type HeroImage = { id: number; url: string; sort: number };
+export const REGIONS = ["台北市", "新北市", "桃園市", "新竹縣市", "台中市", "台南市", "高雄市", "台灣其他地區", "新加坡", "馬來西亞", "中國大陸", "香港", "其他地區"];

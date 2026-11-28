@@ -177,3 +177,6 @@ where id = 1 and coalesce(hero_image_url, '') <> ''
 -- 管理員可管理管理員名單
 drop policy if exists admins_admin on admins;
 create policy admins_admin on admins for all using (is_admin()) with check (is_admin());
+
+-- 學員分享：地區
+alter table stories add column if not exists region text not null default '';

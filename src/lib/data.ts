@@ -42,3 +42,16 @@ export async function loadSite(): Promise<SiteData> {
     return { ...empty, error: e instanceof Error ? e.message : "讀取資料失敗" };
   }
 }
+
+export async function loadPublishedStories(): Promise<{ stories: Story[]; error?: string }> {
+  if (!hasSupabase) return { stories: [], error: "尚未設定 Supabase 環境變數" };
+  try {
+    const { data, error } = await getServerClient()
+      .from("stories").select("*").eq("status", "published").eq("consent", true)
+      .order("sort").order("created_at", { ascending: false });
+    if (error) return { stories: [], error: error.message };
+    return { stories: (data as Story[]) ?? [] };
+  } catch (e) {
+    return { stories: [], error: e instanceof Error ? e.message : "讀取資料失敗" };
+  }
+}
