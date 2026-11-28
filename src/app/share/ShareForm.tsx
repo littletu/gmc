@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { getBrowserClient, hasSupabase } from "@/lib/supabase";
-import { SIZES, REGIONS } from "@/lib/types";
+import { SIZES, REGIONS, INDUSTRIES } from "@/lib/types";
 
 const MAX_LOGO = 2 * 1024 * 1024;
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -10,6 +10,7 @@ export default function ShareForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [industry, setIndustry] = useState("");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -17,6 +18,8 @@ export default function ShareForm() {
     const f = new FormData(e.currentTarget);
     if (f.get("website")) return; // 防機器人欄位
     const company = String(f.get("company") || "").trim();
+    const other = String(f.get("industry_other") || "").trim();
+    const industryValue = industry === "其他" && other ? `其他：${other}` : industry;
     if (!company) return setError("請填寫公司名稱");
     if (!f.get("consent")) return setError("請勾選同意公開顯示");
     if (!hasSupabase) return setError("網站尚未完成設定，請稍後再試");
@@ -40,7 +43,7 @@ export default function ShareForm() {
       }
       const { error: insErr } = await db.from("stories").insert({
         company,
-        industry: String(f.get("industry") || "").trim(),
+        industry: industryValue,
         size: String(f.get("size") || ""),
         region: String(f.get("region") || ""),
         person_name: String(f.get("person_name") || "").trim(),
@@ -75,8 +78,17 @@ export default function ShareForm() {
         <input id="company" name="company" type="text" maxLength={80} required />
       </div>
       <div className="field">
-        <label htmlFor="industry">產業</label>
-        <input id="industry" name="industry" type="text" maxLength={40} />
+        <label htmlFor="industry">產業別</label>
+        <select id="industry" value={industry} onChange={(e) => setIndustry(e.target.value)}>
+          <option value="">請選擇</option>
+          {INDUSTRIES.filter((i) => i.name !== "其他").map((i) => (
+            <option key={i.name} value={i.name}>{i.hint ? `${i.name}（${i.hint}）` : i.name}</option>
+          ))}
+          <option value="其他">其他</option>
+        </select>
+        {industry === "其他" && (
+          <input name="industry_other" type="text" maxLength={30} placeholder="請說明您的產業" style={{ marginTop: 10 }} />
+        )}
       </div>
       <div className="field">
         <label htmlFor="region">公司所在地區</label>

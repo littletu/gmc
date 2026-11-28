@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import StoryCard from "../StoryCard";
-import { REGIONS, SIZES, type Story } from "@/lib/types";
+import { REGIONS, SIZES, INDUSTRIES, industryGroup, type Story } from "@/lib/types";
 
 function opts(values: string[], order?: string[]) {
   const set = Array.from(new Set(values.filter(Boolean)));
@@ -18,11 +18,11 @@ export default function StoriesBrowser({ stories }: { stories: Story[] }) {
   const [size, setSize] = useState("");
 
   const regions = useMemo(() => opts(stories.map((s) => s.region), REGIONS), [stories]);
-  const industries = useMemo(() => opts(stories.map((s) => s.industry)), [stories]);
+  const industries = useMemo(() => opts(stories.map((s) => industryGroup(s.industry)), INDUSTRIES.map((i) => i.name)), [stories]);
   const sizes = useMemo(() => opts(stories.map((s) => s.size), SIZES), [stories]);
 
   const shown = stories.filter(
-    (s) => (!region || s.region === region) && (!industry || s.industry === industry) && (!size || s.size === size),
+    (s) => (!region || s.region === region) && (!industry || industryGroup(s.industry) === industry) && (!size || s.size === size),
   );
   const active = region || industry || size;
 

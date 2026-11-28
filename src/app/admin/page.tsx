@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getBrowserClient, hasSupabase } from "@/lib/supabase";
-import { SIZES, REGIONS } from "@/lib/types";
+import { SIZES, REGIONS, INDUSTRIES } from "@/lib/types";
 
 type Row = Record<string, string | number | boolean | null>;
 type Field = { key: string; label: string; type?: "text" | "textarea" | "number"; half?: boolean };
@@ -481,7 +481,13 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
             </div>
             <div className="grid2">
               <div className="f"><label>公司名稱</label><input type="text" value={String(r.company ?? "")} onChange={(e) => edit(id, "company", e.target.value)} /></div>
-              <div className="f"><label>產業</label><input type="text" value={String(r.industry ?? "")} onChange={(e) => edit(id, "industry", e.target.value)} /></div>
+              <div className="f"><label>產業別</label>
+                <select value={String(r.industry ?? "")} onChange={(e) => edit(id, "industry", e.target.value)}>
+                  <option value="">（未填）</option>
+                  {INDUSTRIES.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}
+                  {r.industry && !INDUSTRIES.some((x) => x.name === r.industry) && <option value={String(r.industry)}>{String(r.industry)}</option>}
+                </select>
+              </div>
               <div className="f"><label>地區</label>
                 <select value={String(r.region ?? "")} onChange={(e) => edit(id, "region", e.target.value)}>
                   <option value="">（未填）</option>
