@@ -1,6 +1,6 @@
 -- 目前網站上的內容（首次建立時執行一次）
 -- 請先把下面這行的 email 改成你的管理員 Email，並先在 Supabase → Authentication → Users 建立同一個帳號
-insert into admins (email) values ('請改成你的管理員Email') on conflict do nothing;
+insert into admins (email) values ('littletu@gmail.com') on conflict do nothing;
 
 insert into profile (id, name, name_suffix, eyebrow_en, eyebrow_zh, tagline, intro, hero_image_url, bio_name, bio_titles, bio, share_title, share_desc, footer)
 values (
