@@ -345,8 +345,11 @@ function ListEditor({ db, kind, notify }: { db: SupabaseClient; kind: string; no
   const edit = (i: number, k: string, v: string | number) => setRows(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
   async function save(i: number) {
     const r = { ...rows![i] };
-    const { error } = await db.from(cfg.table).update(r).eq("id", r.id as number);
-    notify(error ? error.message : "已儲存", !!error);
+    const { id: rid, ...fields } = r;
+    const { data, error } = await db.from(cfg.table).update(fields).eq("id", rid as number).select("id");
+    if (error) return notify("儲存失敗：" + error.message, true);
+    if (!data || data.length === 0) return notify("儲存失敗：沒有權限或資料不存在，請重新登入再試", true);
+    notify("已儲存");
   }
   async function remove(i: number) {
     const r = rows![i];
@@ -424,8 +427,12 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
     const r = { ...rows!.find((x) => x.id === id)! };
     delete r.created_at;
     delete r.ref;
-    const { error } = await db.from("stories").update(r).eq("id", id);
-    notify(error ? error.message : "已儲存", !!error);
+    delete r.id; // id 是自動編號欄位，不能被更新
+    const { data, error } = await db.from("stories").update(r).eq("id", id).select("id");
+    if (error) return notify("儲存失敗：" + error.message, true);
+    if (!data || data.length === 0) return notify("儲存失敗：沒有權限或資料不存在，請重新登入再試", true);
+    notify("已儲存");
+    load();
   }
   async function setStatus(id: number, status: string) {
     const r = rows!.find((x) => x.id === id)!;
