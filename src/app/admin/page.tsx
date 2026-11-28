@@ -8,7 +8,7 @@ type Row = Record<string, string | number | boolean | null>;
 type Field = { key: string; label: string; type?: "text" | "textarea" | "number"; half?: boolean };
 
 const TABS = [
-  { id: "profile", label: "老師簡介" },
+  { id: "profile", label: "博士簡介" },
   { id: "stats", label: "數據" },
   { id: "milestones", label: "成果時間軸" },
   { id: "values", label: "三個價值" },
@@ -51,7 +51,7 @@ function Login({ db, onDone, notify }: { db: SupabaseClient; onDone: () => void;
   );
 }
 
-/* ---------- 老師簡介（單筆） ---------- */
+/* ---------- 博士簡介（單筆） ---------- */
 const PROFILE_FIELDS: Field[] = [
   { key: "name", label: "姓名（首頁大字）", half: true },
   { key: "name_suffix", label: "稱謂", half: true },

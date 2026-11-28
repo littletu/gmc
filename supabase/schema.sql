@@ -1,4 +1,4 @@
--- 吳銘峰老師介紹網站：資料表、權限、儲存空間
+-- 吳銘峰博士介紹網站：資料表、權限、儲存空間
 -- 在 Supabase 的 SQL Editor 貼上整份執行一次即可（可重複執行）
 
 -- ========== 管理員 ==========
@@ -18,7 +18,7 @@ $$;
 create table if not exists profile (
   id int primary key default 1 check (id = 1),
   name text not null default '',
-  name_suffix text not null default '老師',
+  name_suffix text not null default '博士',
   eyebrow_en text not null default '',
   eyebrow_zh text not null default '',
   tagline text not null default '',

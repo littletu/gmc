@@ -76,7 +76,7 @@ export default async function Home() {
       </section>
 
       <section id="about" className="sec on-light">
-        <Label en="ABOUT" zh="關於老師" />
+        <Label en="ABOUT" zh="關於博士" />
         <h2 className="h2">帶領企業，先從帶領「人」開始</h2>
         <div className="bio">
           <div className="nm">{profile.bio_name}</div>
@@ -176,7 +176,7 @@ export default async function Home() {
               </div>
             </div>
             <div className="q" style={{ color: "var(--mut-d)" }}>
-              您的學習心得會顯示在這裡，讓更多企業家看見老師帶來的改變。
+              您的學習心得會顯示在這裡，讓更多企業家看見博士帶來的改變。
             </div>
             <div className="who">負責人姓名　·　職稱</div>
           </div>

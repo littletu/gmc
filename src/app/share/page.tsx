@@ -1,6 +1,6 @@
 import ShareForm from "./ShareForm";
 
-export const metadata = { title: "分享我的企業與學習心得｜吳銘峰老師" };
+export const metadata = { title: "分享我的企業與學習心得｜吳銘峰博士" };
 
 export default function SharePage() {
   return (

@@ -4,7 +4,7 @@ insert into admins (email) values ('請改成你的管理員Email') on conflict 
 
 insert into profile (id, name, name_suffix, eyebrow_en, eyebrow_zh, tagline, intro, hero_image_url, bio_name, bio_titles, bio, share_title, share_desc, footer)
 values (
-  1, '吳銘峰', '老師', 'GMC SINGAPORE', '人文哲學與管理',
+  1, '吳銘峰', '博士', 'GMC SINGAPORE', '人文哲學與管理',
   E'把東方智慧，\n變成企業的管理競爭力。',
   '融合東西方管理哲學與現代管理科學，陪伴企業家把經典落實到每一次決策、每一個團隊。',
   '/seed/teacher.jpg',
@@ -12,7 +12,7 @@ values (
   E'新加坡國際在線教育研究院（IIOE）院長\n聯合國教科文組織高等教育創新中心（UNESCO-ICHEI）國際教育顧問',
   '臨床醫學學士、榮譽博士。長期推動東西方文化深度融合與教育創新，專注文化傳播，並推廣結合營養、運動、睡眠、情緒與心智的整體健康理念。',
   '企業家學員的學習心得',
-  '來自老師學員的真實分享。您也是學員的話，歡迎留下您的企業與心得。',
+  '來自博士學員的真實分享。您也是學員的話，歡迎留下您的企業與心得。',
   '© GLORIOUS MELODIES CONSULTANCY · GMC GLOBAL'
 ) on conflict (id) do nothing;
 

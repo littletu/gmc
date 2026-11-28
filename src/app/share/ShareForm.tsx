@@ -107,7 +107,7 @@ export default function ShareForm() {
       </div>
       <label className="check">
         <input type="checkbox" name="consent" />
-        <span>我同意將以上填寫的內容公開顯示在吳銘峰老師的介紹網站上。 *</span>
+        <span>我同意將以上填寫的內容公開顯示在吳銘峰博士的介紹網站上。 *</span>
       </label>
       {error && <div className="msg err" role="alert">{error}</div>}
       <button className="btn" type="submit" disabled={busy}>{busy ? "送出中…" : "送出分享"}</button>
