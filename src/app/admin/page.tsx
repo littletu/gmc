@@ -40,7 +40,7 @@ function Login({ db, onDone, notify }: { db: SupabaseClient; onDone: () => void;
     e.preventDefault();
     setBusy(true);
     if (signup) {
-      const { data, error } = await db.auth.signUp({ email, password });
+      const { data, error } = await db.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/admin` } });
       setBusy(false);
       if (error) return notify("註冊失敗：" + error.message, true);
       if (data.session) return onDone();
