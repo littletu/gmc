@@ -38,4 +38,4 @@ export type Story = {
 
 export const SIZES = ["1-10人", "11-50人", "51-200人", "200人以上"];
 export type HeroImage = { id: number; url: string; sort: number };
-export const REGIONS = ["台北市", "新北市", "桃園市", "新竹縣市", "台中市", "台南市", "高雄市", "台灣其他地區", "新加坡", "馬來西亞", "中國大陸", "香港", "其他地區"];
+export const REGIONS = ["台灣", "新加坡", "馬來西亞", "中國大陸", "香港", "澳門", "日本", "韓國", "泰國", "越南", "印尼", "菲律賓", "美國", "加拿大", "英國", "澳洲", "其他國家"];
