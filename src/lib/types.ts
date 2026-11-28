@@ -33,6 +33,7 @@ export type Story = {
   consent: boolean;
   status: "pending" | "published" | "hidden";
   sort: number;
+  ref: string | null;
   created_at: string;
 };
 

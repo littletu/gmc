@@ -405,10 +405,15 @@ const STATUS_LABEL: Record<string, string> = { pending: "待審核", published: 
 function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [filter, setFilter] = useState<string>("all");
+  const [emails, setEmails] = useState<Record<string, string>>({});
   const load = useCallback(async () => {
     const { data, error } = await db.from("stories").select("*").order("created_at", { ascending: false });
     if (error) notify(error.message, true);
     setRows((data as Row[]) ?? []);
+    const c = await db.from("story_contacts").select("ref,email");
+    const m: Record<string, string> = {};
+    (c.data ?? []).forEach((x: { ref: string; email: string }) => { m[x.ref] = x.email; });
+    setEmails(m);
   }, [db, notify]);
   useEffect(() => { load(); }, [load]);
   if (!rows) return <p>載入中…</p>;
@@ -418,6 +423,7 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
   async function save(id: number) {
     const r = { ...rows!.find((x) => x.id === id)! };
     delete r.created_at;
+    delete r.ref;
     const { error } = await db.from("stories").update(r).eq("id", id);
     notify(error ? error.message : "已儲存", !!error);
   }
@@ -431,8 +437,10 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
   }
   async function remove(id: number) {
     if (!confirm("確定要刪除這筆分享嗎？無法復原。")) return;
+    const ref = rows!.find((x) => x.id === id)?.ref;
     const { error } = await db.from("stories").delete().eq("id", id);
     if (error) return notify(error.message, true);
+    if (ref) await db.from("story_contacts").delete().eq("ref", String(ref));
     notify("已刪除");
     load();
   }
@@ -468,6 +476,11 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               <span className={"badge " + r.status}>{STATUS_LABEL[String(r.status)]}</span>
               <span className="badge">{r.consent ? "已勾同意公開" : "未同意公開"}</span>
+              {r.ref && emails[String(r.ref)] && (
+                <a className="badge" href={"mailto:" + emails[String(r.ref)]} style={{ color: "var(--gold-d)", borderColor: "var(--gold-d)" }}>
+                  ✉ {emails[String(r.ref)]}
+                </a>
+              )}
               <span style={{ fontSize: 12, color: "var(--mut-d)" }}>{String(r.created_at ?? "").slice(0, 16).replace("T", " ")}</span>
             </div>
             <div style={{ display: "flex", gap: 12, alignItems: "center" }}>

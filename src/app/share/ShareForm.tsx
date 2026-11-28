@@ -18,6 +18,8 @@ export default function ShareForm() {
     const f = new FormData(e.currentTarget);
     if (f.get("website")) return; // 防機器人欄位
     const company = String(f.get("company") || "").trim();
+    const email = String(f.get("email") || "").trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Email 格式不正確");
     const other = String(f.get("industry_other") || "").trim();
     const industryValue = industry === "其他" && other ? `其他：${other}` : industry;
     if (!company) return setError("請填寫公司名稱");
@@ -41,7 +43,9 @@ export default function ShareForm() {
         if (up.error) throw up.error;
         logo_url = db.storage.from("story-logos").getPublicUrl(path).data.publicUrl;
       }
+      const ref = email ? crypto.randomUUID() : null;
       const { error: insErr } = await db.from("stories").insert({
+        ref,
         company,
         industry: industryValue,
         size: String(f.get("size") || ""),
@@ -54,6 +58,10 @@ export default function ShareForm() {
         status: "pending",
       });
       if (insErr) throw insErr;
+      if (ref) {
+        // 聯絡 Email 另存，不會公開；失敗不影響分享本身
+        await db.from("story_contacts").insert({ ref, email });
+      }
       setDone(true);
     } catch (err) {
       setError(err instanceof Error ? `送出失敗：${err.message}` : "送出失敗，請稍後再試");
@@ -111,6 +119,10 @@ export default function ShareForm() {
       <div className="field">
         <label htmlFor="person_name">姓名</label>
         <input id="person_name" name="person_name" type="text" maxLength={40} />
+      </div>
+      <div className="field">
+        <label htmlFor="email">Email（僅供審核聯絡，不會公開）</label>
+        <input id="email" name="email" type="text" inputMode="email" autoComplete="email" maxLength={120} />
       </div>
       <div className="field">
         <label htmlFor="person_title">職稱</label>
