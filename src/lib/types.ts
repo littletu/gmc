@@ -36,7 +36,7 @@ export type Story = {
   created_at: string;
 };
 
-export const SIZES = ["1-10人", "10-50人", "50-100人", "100-500人", "500人以上"];
+export const SIZES = ["1-10人", "11-50人", "51-100人", "101-500人", "501-1000人", "1000人以上"];
 export type HeroImage = { id: number; url: string; sort: number };
 export const REGIONS = ["台灣", "新加坡", "馬來西亞", "中國大陸", "香港", "澳門", "日本", "韓國", "泰國", "越南", "印尼", "菲律賓", "美國", "加拿大", "英國", "澳洲", "其他國家"];
 

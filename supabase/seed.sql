@@ -48,6 +48,6 @@ insert into partners (name, sort) values
   ('新加坡管理大學（SMU）',4),('韓國成均館大學',5),('韓國延世大學',6),('墨西哥政府',7),('馬來西亞教育部',8);
 
 insert into stories (company, industry, size, person_name, person_title, quote, logo_url, consent, status, sort) values
-  ('妙根塗裝','不動產、建築與營造工程','10-50人','杜廷琦','總監','感恩課程的教導，幫助我們公司營業額增長了30%','/seed/logo-miaoken.jpg',true,'published',0),
-  ('美美上美診所','醫療保健與生技製藥','10-50人','林宗賢','負責人','透過學習，我從一名醫師成長為一個擁有自己診所的院長','/seed/logo-meimei.jpg',true,'published',0),
-  ('上青集團','運輸、物流與倉儲配送','100-500人','林金源','董事長','透過學習，年營業額持續增長10%','/seed/logo-shangqing.jpg',true,'published',0);
+  ('妙根塗裝','不動產、建築與營造工程','11-50人','杜廷琦','總監','感恩課程的教導，幫助我們公司營業額增長了30%','/seed/logo-miaoken.jpg',true,'published',0),
+  ('美美上美診所','醫療保健與生技製藥','11-50人','林宗賢','負責人','透過學習，我從一名醫師成長為一個擁有自己診所的院長','/seed/logo-meimei.jpg',true,'published',0),
+  ('上青集團','運輸、物流與倉儲配送','101-500人','林金源','董事長','透過學習，年營業額持續增長10%','/seed/logo-shangqing.jpg',true,'published',0);
