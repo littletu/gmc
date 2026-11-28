@@ -109,7 +109,7 @@ export default function ShareForm() {
         </select>
       </div>
       <div className="field">
-        <label htmlFor="person_name">負責人姓名</label>
+        <label htmlFor="person_name">姓名</label>
         <input id="person_name" name="person_name" type="text" maxLength={40} />
       </div>
       <div className="field">

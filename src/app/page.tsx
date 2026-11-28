@@ -181,7 +181,7 @@ export default async function Home() {
             <div className="q" style={{ color: "var(--mut-d)" }}>
               您的學習心得會顯示在這裡，讓更多企業家看見博士帶來的改變。
             </div>
-            <div className="who">負責人姓名　·　職稱</div>
+            <div className="who">姓名　·　職稱</div>
           </div>
         </div>
         <a className="btn" href="/stories" style={{ marginTop: 28 }}>

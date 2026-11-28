@@ -502,7 +502,7 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
                 </select>
               </div>
               <div className="f"><label>排序（小的在前，0 代表依時間）</label><input type="number" value={Number(r.sort ?? 0)} onChange={(e) => edit(id, "sort", Number(e.target.value))} /></div>
-              <div className="f"><label>負責人姓名</label><input type="text" value={String(r.person_name ?? "")} onChange={(e) => edit(id, "person_name", e.target.value)} /></div>
+              <div className="f"><label>姓名</label><input type="text" value={String(r.person_name ?? "")} onChange={(e) => edit(id, "person_name", e.target.value)} /></div>
               <div className="f"><label>職稱</label><input type="text" value={String(r.person_title ?? "")} onChange={(e) => edit(id, "person_title", e.target.value)} /></div>
             </div>
             <div className="f"><label>學習心得</label><textarea value={String(r.quote ?? "")} onChange={(e) => edit(id, "quote", e.target.value)} /></div>
