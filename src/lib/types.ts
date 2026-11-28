@@ -7,6 +7,7 @@ export type Profile = {
   tagline: string;
   intro: string;
   hero_image_url: string;
+  hero_interval: number;
   bio_name: string;
   bio_titles: string;
   bio: string;
@@ -35,3 +36,4 @@ export type Story = {
 };
 
 export const SIZES = ["1-10人", "11-50人", "51-200人", "200人以上"];
+export type HeroImage = { id: number; url: string; sort: number };

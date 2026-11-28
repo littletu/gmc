@@ -1,5 +1,6 @@
 import Courses from "./Courses";
 import StoryCard from "./StoryCard";
+import HeroSlider from "./HeroSlider";
 import { loadSite } from "@/lib/data";
 import type { Milestone } from "@/lib/types";
 
@@ -26,7 +27,7 @@ function groupByYear(items: Milestone[]) {
 }
 
 export default async function Home() {
-  const { profile, stats, milestones, values, courses, partners, stories, error } = await loadSite();
+  const { profile, stats, milestones, values, courses, partners, stories, heroImages, error } = await loadSite();
 
   if (!profile) {
     return (
@@ -38,16 +39,18 @@ export default async function Home() {
     );
   }
 
+  const heroUrls = heroImages.length > 0 ? heroImages.map((h) => h.url) : profile.hero_image_url ? [profile.hero_image_url] : [];
   const dated = milestones.filter((m) => m.year.trim() !== "");
   const undated = milestones.filter((m) => m.year.trim() === "");
 
   return (
     <div className="wrap">
       <figure className="hero">
-        {profile.hero_image_url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={profile.hero_image_url} alt={profile.name} />
-        )}
+        <HeroSlider
+          urls={heroUrls}
+          alt={profile.name}
+          interval={profile.hero_interval || 5}
+        />
         <div className="fade" />
         <div className="txt">
           <div className="en">{profile.eyebrow_en}</div>

@@ -9,6 +9,7 @@ type Field = { key: string; label: string; type?: "text" | "textarea" | "number"
 
 const TABS = [
   { id: "profile", label: "博士簡介" },
+  { id: "hero", label: "首頁照片" },
   { id: "stats", label: "數據" },
   { id: "milestones", label: "成果時間軸" },
   { id: "values", label: "三個價值" },
@@ -84,27 +85,8 @@ function ProfileEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
     setBusy(false);
     notify(error ? error.message : "已儲存（網站約 1 分鐘內更新）", !!error);
   }
-  async function pickImage(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file || !row) return;
-    try {
-      const url = await uploadAsset(db, file, "hero");
-      set("hero_image_url", url);
-      notify("照片已上傳，記得按「儲存」");
-    } catch (err) {
-      notify(err instanceof Error ? err.message : "上傳失敗", true);
-    }
-  }
   return (
     <div className="row">
-      <div className="f">
-        <label>首頁照片</label>
-        {row.hero_image_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={String(row.hero_image_url)} alt="" style={{ width: 160, display: "block", marginBottom: 8 }} />
-        ) : null}
-        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={pickImage} />
-      </div>
       <div className="grid2">
         {PROFILE_FIELDS.filter((f) => f.half).map((f) => (
           <div className="f" key={f.key}>
@@ -124,6 +106,103 @@ function ProfileEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
         </div>
       ))}
       <div className="actions"><button className="b" onClick={save} disabled={busy}>{busy ? "儲存中…" : "儲存"}</button></div>
+    </div>
+  );
+}
+
+
+/* ---------- 首頁輪播照片 ---------- */
+function HeroEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
+  const [imgs, setImgs] = useState<Row[] | null>(null);
+  const [secs, setSecs] = useState(5);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    const { data, error } = await db.from("hero_images").select("*").order("sort").order("id");
+    if (error) notify(error.message + "（若提示找不到資料表，請先執行 migration-hero-images.sql）", true);
+    setImgs((data as Row[]) ?? []);
+    const p = await db.from("profile").select("hero_interval").eq("id", 1).maybeSingle();
+    if (p.data?.hero_interval) setSecs(Number(p.data.hero_interval));
+  }, [db, notify]);
+  useEffect(() => { load(); }, [load]);
+  if (!imgs) return <p>載入中…</p>;
+
+  async function upload(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (!files.length) return;
+    setBusy(true);
+    try {
+      let next = imgs!.reduce((m, r) => Math.max(m, Number(r.sort)), 0);
+      for (const f of files) {
+        if (f.size > 5 * 1024 * 1024) { notify(f.name + " 超過 5MB，已略過", true); continue; }
+        const url = await uploadAsset(db, f, "hero");
+        const { error } = await db.from("hero_images").insert({ url, sort: ++next });
+        if (error) throw error;
+      }
+      notify("照片已加入（網站約 1 分鐘內更新）");
+      await load();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "上傳失敗", true);
+    }
+    setBusy(false);
+  }
+  async function move(i: number, d: -1 | 1) {
+    const j = i + d;
+    if (j < 0 || j >= imgs!.length) return;
+    const a = imgs![i], b = imgs![j];
+    const r1 = await db.from("hero_images").update({ sort: b.sort }).eq("id", a.id as number);
+    const r2 = await db.from("hero_images").update({ sort: a.sort }).eq("id", b.id as number);
+    if (r1.error || r2.error) return notify((r1.error || r2.error)!.message, true);
+    // 排序值相同時重新編號
+    const order = imgs!.map((r) => r.id as number);
+    [order[i], order[j]] = [order[j], order[i]];
+    await Promise.all(order.map((id, k) => db.from("hero_images").update({ sort: k + 1 }).eq("id", id)));
+    load();
+  }
+  async function remove(id: number) {
+    if (!confirm("確定要刪除這張照片嗎？")) return;
+    const { error } = await db.from("hero_images").delete().eq("id", id);
+    if (error) return notify(error.message, true);
+    load();
+  }
+  async function saveSecs() {
+    const v = Math.min(30, Math.max(2, Math.round(secs)));
+    setSecs(v);
+    const { error } = await db.from("profile").update({ hero_interval: v }).eq("id", 1);
+    notify(error ? error.message : "已儲存切換秒數", !!error);
+  }
+  return (
+    <div>
+      <div className="row">
+        <div className="f">
+          <label>新增照片（可一次選多張，JPG / PNG / WebP，每張 5MB 內）</label>
+          <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={upload} disabled={busy} />
+          {busy && <div style={{ fontSize: 13, color: "var(--mut-d)" }}>上傳中…</div>}
+        </div>
+        <div className="f" style={{ maxWidth: 220 }}>
+          <label>每隔幾秒換一張（2–30）</label>
+          <input type="number" min={2} max={30} value={secs} onChange={(e) => setSecs(Number(e.target.value))} />
+        </div>
+        <div className="actions"><button className="b" onClick={saveSecs}>儲存秒數</button></div>
+        <p style={{ margin: 0, fontSize: 13, color: "var(--mut-d)" }}>
+          只有一張時不會輪播。建議使用直式、人物在畫面右側的照片，手機上效果最好。
+        </p>
+      </div>
+      {imgs.map((r, i) => (
+        <div className="row" key={String(r.id)} style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+          <div className="thumb" style={{ width: 72, height: 96 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={String(r.url)} alt="" style={{ objectFit: "cover", width: "100%", height: "100%" }} />
+          </div>
+          <div style={{ flex: 1, fontSize: 14 }}>第 {i + 1} 張</div>
+          <div className="actions">
+            <button className="b ghost" onClick={() => move(i, -1)} disabled={i === 0}>上移</button>
+            <button className="b ghost" onClick={() => move(i, 1)} disabled={i === imgs.length - 1}>下移</button>
+            <button className="b danger" onClick={() => remove(r.id as number)}>刪除</button>
+          </div>
+        </div>
+      ))}
+      {imgs.length === 0 && <p style={{ color: "var(--mut-d)" }}>目前沒有照片。</p>}
     </div>
   );
 }
@@ -410,8 +489,9 @@ export default function AdminPage() {
             ))}
           </div>
           {tab === "profile" && <ProfileEditor db={db} notify={notify} />}
+          {tab === "hero" && <HeroEditor db={db} notify={notify} />}
           {tab === "stories" && <StoriesEditor db={db} notify={notify} />}
-          {tab !== "profile" && tab !== "stories" && <ListEditor key={tab} db={db} kind={tab} notify={notify} />}
+          {tab !== "profile" && tab !== "hero" && tab !== "stories" && <ListEditor key={tab} db={db} kind={tab} notify={notify} />}
         </>
       )}
       {toast && <div className={"toast" + (toast.err ? " err" : "")} role="status">{toast.msg}</div>}
