@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getBrowserClient, hasSupabase } from "@/lib/supabase";
 import { SIZES, REGIONS, INDUSTRIES } from "@/lib/types";
@@ -548,9 +548,11 @@ export default function AdminPage() {
   const [email, setEmail] = useState("");
   const [tab, setTab] = useState<TabId>("stories");
   const [toast, setToast] = useState<{ msg: string; err: boolean } | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const notify: Notify = useCallback((msg, err = false) => {
     setToast({ msg, err });
-    setTimeout(() => setToast(null), 3200);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), err ? 8000 : 3500);
   }, []);
 
   const check = useCallback(async () => {
@@ -601,7 +603,12 @@ export default function AdminPage() {
           {tab !== "profile" && tab !== "hero" && tab !== "stories" && tab !== "admins" && <ListEditor key={tab} db={db} kind={tab} notify={notify} />}
         </>
       )}
-      {toast && <div className={"toast" + (toast.err ? " err" : "")} role="status">{toast.msg}</div>}
+      {toast && (
+        <div className={"toast" + (toast.err ? " err" : "")} role={toast.err ? "alert" : "status"} onClick={() => setToast(null)}>
+          <b>{toast.err ? "✕" : "✓"}</b>
+          <span>{toast.err ? (toast.msg.includes("失敗") ? toast.msg : "失敗：" + toast.msg) : "成功：" + toast.msg}</span>
+        </div>
+      )}
     </div>
   );
 }
