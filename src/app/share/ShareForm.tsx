@@ -82,7 +82,7 @@ export default function ShareForm() {
         <select id="industry" value={industry} onChange={(e) => setIndustry(e.target.value)}>
           <option value="">請選擇</option>
           {INDUSTRIES.filter((i) => i.name !== "其他").map((i) => (
-            <option key={i.name} value={i.name}>{i.hint ? `${i.name}（${i.hint}）` : i.name}</option>
+            <option key={i.name} value={i.name}>{i.name}</option>
           ))}
           <option value="其他">其他</option>
         </select>
