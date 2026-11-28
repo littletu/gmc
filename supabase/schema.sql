@@ -173,3 +173,7 @@ insert into hero_images (url, sort)
 select hero_image_url, 1 from profile
 where id = 1 and coalesce(hero_image_url, '') <> ''
   and not exists (select 1 from hero_images);
+
+-- 管理員可管理管理員名單
+drop policy if exists admins_admin on admins;
+create policy admins_admin on admins for all using (is_admin()) with check (is_admin());

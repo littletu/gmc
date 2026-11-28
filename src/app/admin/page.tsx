@@ -16,6 +16,7 @@ const TABS = [
   { id: "courses", label: "課程" },
   { id: "partners", label: "合作機構" },
   { id: "stories", label: "學員分享" },
+  { id: "admins", label: "管理員" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
@@ -34,9 +35,19 @@ function Login({ db, onDone, notify }: { db: SupabaseClient; onDone: () => void;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [signup, setSignup] = useState(false);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
+    if (signup) {
+      const { data, error } = await db.auth.signUp({ email, password });
+      setBusy(false);
+      if (error) return notify("註冊失敗：" + error.message, true);
+      if (data.session) return onDone();
+      notify("已寄出驗證信，請到信箱點連結後再回來登入");
+      setSignup(false);
+      return;
+    }
     const { error } = await db.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (error) notify("登入失敗：" + error.message, true);
@@ -44,10 +55,14 @@ function Login({ db, onDone, notify }: { db: SupabaseClient; onDone: () => void;
   }
   return (
     <form className="login" onSubmit={submit}>
-      <h1>後台登入</h1>
+      <h1>{signup ? "建立管理員帳號" : "後台登入"}</h1>
       <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
       <input type="password" placeholder="密碼" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
-      <button className="b" disabled={busy}>{busy ? "登入中…" : "登入"}</button>
+      <button className="b" disabled={busy}>{busy ? "處理中…" : signup ? "建立帳號" : "登入"}</button>
+      <button type="button" className="b ghost" onClick={() => setSignup(!signup)}>
+        {signup ? "已有帳號？回登入" : "新管理員？第一次使用請按這裡"}
+      </button>
+      {signup && <p style={{ margin: 0, fontSize: 13, color: "var(--mut-d)" }}>Email 必須先由現有管理員加入名單，才有後台權限。密碼至少 6 個字元。</p>}
     </form>
   );
 }
@@ -203,6 +218,64 @@ function HeroEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
         </div>
       ))}
       {imgs.length === 0 && <p style={{ color: "var(--mut-d)" }}>目前沒有照片。</p>}
+    </div>
+  );
+}
+
+
+/* ---------- 管理員名單 ---------- */
+function AdminsEditor({ db, me, notify }: { db: SupabaseClient; me: string; notify: Notify }) {
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [email, setEmail] = useState("");
+  const load = useCallback(async () => {
+    const { data, error } = await db.from("admins").select("email").order("email");
+    if (error) notify(error.message + "（請先執行 migration-admins.sql）", true);
+    setRows((data as Row[]) ?? []);
+  }, [db, notify]);
+  useEffect(() => { load(); }, [load]);
+  if (!rows) return <p>載入中…</p>;
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault();
+    const v = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return notify("請輸入正確的 Email", true);
+    const { error } = await db.from("admins").insert({ email: v });
+    if (error) return notify(error.code === "23505" ? "這個 Email 已經是管理員" : error.message, true);
+    setEmail("");
+    notify("已加入。請對方到後台登入頁按「新管理員？第一次使用請按這裡」建立帳號");
+    load();
+  }
+  async function remove(addr: string) {
+    if (addr.toLowerCase() === me.toLowerCase()) return notify("不能移除自己", true);
+    if (rows!.length <= 1) return notify("至少要保留一位管理員", true);
+    if (!confirm("確定移除 " + addr + " 的管理權限嗎？")) return;
+    const { error } = await db.from("admins").delete().eq("email", addr);
+    if (error) return notify(error.message, true);
+    notify("已移除");
+    load();
+  }
+  return (
+    <div>
+      <form className="row" onSubmit={add}>
+        <div className="f">
+          <label>新增管理員 Email</label>
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />
+        </div>
+        <div className="actions"><button className="b">加入名單</button></div>
+        <p style={{ margin: 0, fontSize: 13, color: "var(--mut-d)" }}>
+          加入後，對方要在後台登入頁按「新管理員？第一次使用請按這裡」，用這個 Email 設定密碼並完成信箱驗證，之後就能登入。
+          若要立刻啟用，也可以在 Supabase 的 Authentication → Users 手動建立帳號。
+        </p>
+      </form>
+      {rows.map((r) => (
+        <div className="row" key={String(r.email)} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <div style={{ flex: 1, fontSize: 15, wordBreak: "break-all" }}>
+            {String(r.email)}
+            {String(r.email).toLowerCase() === me.toLowerCase() && <span className="badge" style={{ marginLeft: 8 }}>你</span>}
+          </div>
+          <button className="b danger" onClick={() => remove(String(r.email))}>移除</button>
+        </div>
+      ))}
     </div>
   );
 }
@@ -490,8 +563,9 @@ export default function AdminPage() {
           </div>
           {tab === "profile" && <ProfileEditor db={db} notify={notify} />}
           {tab === "hero" && <HeroEditor db={db} notify={notify} />}
+          {tab === "admins" && <AdminsEditor db={db} me={email} notify={notify} />}
           {tab === "stories" && <StoriesEditor db={db} notify={notify} />}
-          {tab !== "profile" && tab !== "hero" && tab !== "stories" && <ListEditor key={tab} db={db} kind={tab} notify={notify} />}
+          {tab !== "profile" && tab !== "hero" && tab !== "stories" && tab !== "admins" && <ListEditor key={tab} db={db} kind={tab} notify={notify} />}
         </>
       )}
       {toast && <div className={"toast" + (toast.err ? " err" : "")} role="status">{toast.msg}</div>}
