@@ -261,4 +261,4 @@ section[id] { scroll-margin-top: 0; }
 .acc-body > :last-child { margin-bottom: 0; }
 
 .card .co a { color: inherit; text-decoration: none; }
-.card .co a .globe { color: var(--gold-d); margin-left: 6px; vertical-align: -2px; }
+.card .co a .globe { color: var(--gold-d); margin-left: 8px; vertical-align: -4px; }
