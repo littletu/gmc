@@ -8,10 +8,17 @@ export default function StoryCard({ s }: { s: DisplayStory }) {
     <div className="card">
       <div className="head">
         {s.logo_url ? (
-          <div className="logo">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s.logo_url} alt={`${s.company} Logo`} />
-          </div>
+          url ? (
+            <a className="logo" href={url} target="_blank" rel="noopener noreferrer nofollow ugc" data-track="story_website" aria-label={s.company}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={s.logo_url} alt={`${s.company} Logo`} />
+            </a>
+          ) : (
+            <div className="logo">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={s.logo_url} alt={`${s.company} Logo`} />
+            </div>
+          )
         ) : null}
         <div>
           <div className="co">
