@@ -230,3 +230,8 @@ section[id] { scroll-margin-top: 0; }
 
 .adm .chk { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 16px; cursor: pointer; }
 .adm .chk input { width: 22px; height: 22px; accent-color: #c9ad73; flex: none; }
+
+.adm .searchbox { position: relative; margin-bottom: 14px; }
+.adm .searchbox input { width: 100%; min-height: 48px; padding: 10px 44px 10px 14px; background: #0a0a0a; border: 1px solid var(--hd); color: var(--txt-d); font: inherit; font-size: 16px; border-radius: 0; -webkit-appearance: none; appearance: none; }
+.adm .searchbox input:focus { outline: none; border-color: var(--gold-d); }
+.adm .searchbox button { position: absolute; right: 0; top: 0; width: 48px; height: 48px; background: transparent; border: 0; color: var(--mut-d); font-size: 16px; }

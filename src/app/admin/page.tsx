@@ -576,11 +576,14 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
   const ask = useAsk();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [filter, setFilter] = useState<string>("all");
+  const [kw, setKw] = useState("");
+  const [names, setNames] = useState<Record<string, string>>({}); // 已儲存的公司名稱，編輯中的字不影響搜尋結果
   const [emails, setEmails] = useState<Record<string, string>>({});
   const load = useCallback(async () => {
     const { data, error } = await db.from("stories").select("*").order("created_at", { ascending: false });
     if (error) notify(error.message, true);
     setRows((data as Row[]) ?? []);
+    setNames(Object.fromEntries(((data as Row[]) ?? []).map((r) => [String(r.id), String(r.company ?? "")])));
     const c = await db.from("story_contacts").select("ref,email");
     const m: Record<string, string> = {};
     (c.data ?? []).forEach((x: { ref: string; email: string }) => { m[x.ref] = x.email; });
@@ -635,13 +638,27 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
     if (error) return notify(error.message, true);
     load();
   }
-  const shown = rows.filter((r) => filter === "all" || r.status === filter);
+  const needle = kw.trim().toLowerCase();
+  const matched = needle ? rows.filter((r) => (names[String(r.id)] ?? String(r.company ?? "")).toLowerCase().includes(needle)) : rows;
+  const shown = matched.filter((r) => filter === "all" || r.status === filter);
   return (
     <div>
+      <div className="searchbox">
+        <input
+          type="search"
+          inputMode="search"
+          enterKeyHint="search"
+          placeholder="搜尋公司名稱"
+          aria-label="搜尋公司名稱"
+          value={kw}
+          onChange={(e) => setKw(e.target.value)}
+        />
+        {kw && <button type="button" aria-label="清除搜尋" onClick={() => setKw("")}>✕</button>}
+      </div>
       <div className="tabs" style={{ border: 0, paddingBottom: 0 }}>
         {["all", "pending", "published", "hidden"].map((s) => (
           <button key={s} className={"tab" + (filter === s ? " on" : "")} onClick={() => setFilter(s)}>
-            {s === "all" ? "全部" : STATUS_LABEL[s]}（{s === "all" ? rows.length : rows.filter((r) => r.status === s).length}）
+            {s === "all" ? "全部" : STATUS_LABEL[s]}（{s === "all" ? matched.length : matched.filter((r) => r.status === s).length}）
           </button>
         ))}
       </div>
@@ -710,7 +727,9 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
           </div>
         );
       })}
-      {shown.length === 0 && <p style={{ color: "var(--mut-d)" }}>目前沒有資料。</p>}
+      {shown.length === 0 && (
+        <p style={{ color: "var(--mut-d)" }}>{needle ? `找不到公司名稱包含「${kw.trim()}」的分享。` : "目前沒有資料。"}</p>
+      )}
       <button className="b ghost" onClick={add}>＋ 手動新增一筆（預設不上架）</button>
     </div>
   );
