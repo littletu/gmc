@@ -1,3 +1,4 @@
+import { GtmHead, GtmNoScript } from "./Gtm";
 import AnalyticsRoot from "./Analytics";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
@@ -21,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body>{children}<AnalyticsRoot /></body>
+      <body><GtmNoScript />{children}<AnalyticsRoot /><GtmHead /></body>
     </html>
   );
 }
