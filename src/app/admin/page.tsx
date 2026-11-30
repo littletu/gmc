@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getBrowserClient, hasSupabase } from "@/lib/supabase";
 import { SIZES, REGIONS, INDUSTRIES, safeVideoUrl, type I18n } from "@/lib/types";
@@ -21,6 +21,12 @@ const TABS = [
   { id: "admins", label: "管理員" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
+
+
+/* ---------- 確認視窗 ---------- */
+type AskFn = (message: string, opts?: { danger?: boolean; ok?: string }) => Promise<boolean>;
+const AskCtx = createContext<AskFn>(async () => true);
+const useAsk = () => useContext(AskCtx);
 
 type Notify = (msg: string, err?: boolean) => void;
 
@@ -86,6 +92,7 @@ const PROFILE_FIELDS: Field[] = [
 ];
 
 function ProfileEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
+  const ask = useAsk();
   const [row, setRow] = useState<Row | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -97,6 +104,7 @@ function ProfileEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
   if (!row) return <p>載入中…</p>;
   const set = (k: string, v: string) => setRow({ ...row, [k]: v });
   async function save() {
+    if (!(await ask("確定要儲存博士簡介的修改嗎？"))) return;
     setBusy(true);
     const { error } = await db.from("profile").upsert({ ...row, id: 1 });
     setBusy(false);
@@ -130,6 +138,7 @@ function ProfileEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
 
 /* ---------- 首頁輪播照片 ---------- */
 function HeroEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
+  const ask = useAsk();
   const [imgs, setImgs] = useState<Row[] | null>(null);
   const [secs, setSecs] = useState(5);
   const [busy, setBusy] = useState(false);
@@ -177,12 +186,13 @@ function HeroEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
     load();
   }
   async function remove(id: number) {
-    if (!confirm("確定要刪除這張照片嗎？")) return;
+    if (!(await ask("確定要刪除這張照片嗎？", { danger: true, ok: "刪除" }))) return;
     const { error } = await db.from("hero_images").delete().eq("id", id);
     if (error) return notify(error.message, true);
     load();
   }
   async function saveSecs() {
+    if (!(await ask("確定要儲存切換秒數嗎？"))) return;
     const v = Math.min(30, Math.max(2, Math.round(secs)));
     setSecs(v);
     const { error } = await db.from("profile").update({ hero_interval: v }).eq("id", 1);
@@ -227,6 +237,7 @@ function HeroEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
 
 /* ---------- 管理員名單 ---------- */
 function AdminsEditor({ db, me, notify }: { db: SupabaseClient; me: string; notify: Notify }) {
+  const ask = useAsk();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [email, setEmail] = useState("");
   const load = useCallback(async () => {
@@ -250,7 +261,7 @@ function AdminsEditor({ db, me, notify }: { db: SupabaseClient; me: string; noti
   async function remove(addr: string) {
     if (addr.toLowerCase() === me.toLowerCase()) return notify("不能移除自己", true);
     if (rows!.length <= 1) return notify("至少要保留一位管理員", true);
-    if (!confirm("確定移除 " + addr + " 的管理權限嗎？")) return;
+    if (!(await ask("確定移除 " + addr + " 的管理權限嗎？", { danger: true, ok: "移除" }))) return;
     const { error } = await db.from("admins").delete().eq("email", addr);
     if (error) return notify(error.message, true);
     notify("已移除");
@@ -285,6 +296,7 @@ function AdminsEditor({ db, me, notify }: { db: SupabaseClient; me: string; noti
 
 /* ---------- 首頁影片 ---------- */
 function VideoEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
+  const ask = useAsk();
   const [saved, setSaved] = useState<string | null>(null);
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
@@ -302,6 +314,8 @@ function VideoEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
   async function save(next: string) {
     const v = next.trim();
     if (v && !safeVideoUrl(v)) return notify("只支援 Bunny、YouTube、Vimeo 的嵌入網址（https 開頭）", true);
+    const ok = v ? await ask("確定要儲存這支影片嗎？") : await ask("確定要移除首頁影片嗎？", { danger: true, ok: "移除" });
+    if (!ok) return;
     setBusy(true);
     const { data, error } = await db.from("profile").update({ video_url: v }).eq("id", 1).select("id");
     setBusy(false);
@@ -397,6 +411,7 @@ const LISTS: Record<string, { table: string; fields: Field[]; blank: Row; hint?:
 };
 
 function ListEditor({ db, kind, notify }: { db: SupabaseClient; kind: string; notify: Notify }) {
+  const ask = useAsk();
   const cfg = LISTS[kind];
   const [rows, setRows] = useState<Row[] | null>(null);
   const load = useCallback(async () => {
@@ -409,6 +424,7 @@ function ListEditor({ db, kind, notify }: { db: SupabaseClient; kind: string; no
   if (!rows) return <p>載入中…</p>;
   const edit = (i: number, k: string, v: string | number) => setRows(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
   async function save(i: number) {
+    if (!(await ask("確定要儲存這一筆的修改嗎？"))) return;
     const r = { ...rows![i] };
     const { id: rid, ...fields } = r;
     const { data, error } = await db.from(cfg.table).update(fields).eq("id", rid as number).select("id");
@@ -418,7 +434,7 @@ function ListEditor({ db, kind, notify }: { db: SupabaseClient; kind: string; no
   }
   async function remove(i: number) {
     const r = rows![i];
-    if (!confirm("確定要刪除這一筆嗎？")) return;
+    if (!(await ask("確定要刪除這一筆嗎？", { danger: true, ok: "刪除" }))) return;
     const { error } = await db.from(cfg.table).delete().eq("id", r.id as number);
     if (error) return notify(error.message, true);
     notify("已刪除");
@@ -499,6 +515,7 @@ const TRANS_TABS = Object.keys(TRANS);
 type TRow = { id: number; i18n?: I18n | null; [k: string]: unknown };
 
 function TranslateEditor({ db, kind, lang, notify }: { db: SupabaseClient; kind: string; lang: Lang; notify: Notify }) {
+  const ask = useAsk();
   const cfg = TRANS[kind];
   const [rows, setRows] = useState<TRow[] | null>(null);
   const load = useCallback(async () => {
@@ -515,6 +532,7 @@ function TranslateEditor({ db, kind, lang, notify }: { db: SupabaseClient; kind:
   const edit = (id: number, k: string, v: string) =>
     setRows(rows.map((r) => (r.id !== id ? r : { ...r, i18n: { ...(r.i18n ?? {}), [lang]: { ...(r.i18n?.[lang] ?? {}), [k]: v } } })));
   async function save(r: TRow) {
+    if (!(await ask(`確定要儲存${LANG_NAME[lang]}的翻譯嗎？`))) return;
     // 空白欄位不存，前台會自動沿用／轉換繁體內容
     const mine = Object.fromEntries(Object.entries(r.i18n?.[lang] ?? {}).filter(([, v]) => v.trim() !== ""));
     const next: I18n = { ...(r.i18n ?? {}), [lang]: mine };
@@ -555,6 +573,7 @@ function TranslateEditor({ db, kind, lang, notify }: { db: SupabaseClient; kind:
 const STATUS_LABEL: Record<string, string> = { pending: "待審核", published: "已上架", hidden: "已下架" };
 
 function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
+  const ask = useAsk();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [filter, setFilter] = useState<string>("all");
   const [emails, setEmails] = useState<Record<string, string>>({});
@@ -573,6 +592,7 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
   const edit = (id: number, k: string, v: string | number | boolean) =>
     setRows(rows.map((r) => (r.id === id ? { ...r, [k]: v } : r)));
   async function save(id: number) {
+    if (!(await ask("確定要儲存這則分享的修改嗎？"))) return;
     const r = { ...rows!.find((x) => x.id === id)! };
     delete r.created_at;
     delete r.ref;
@@ -592,7 +612,7 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
     load();
   }
   async function remove(id: number) {
-    if (!confirm("確定要刪除這筆分享嗎？無法復原。")) return;
+    if (!(await ask("確定要刪除這筆分享嗎？無法復原。", { danger: true, ok: "刪除" }))) return;
     const ref = rows!.find((x) => x.id === id)?.ref;
     const { error } = await db.from("stories").delete().eq("id", id);
     if (error) return notify(error.message, true);
@@ -697,6 +717,12 @@ export default function AdminPage() {
   const [email, setEmail] = useState("");
   const [tab, setTab] = useState<TabId>("stories");
   const [lang, setLang] = useState<Lang>("zh-tw");
+  const [dlg, setDlg] = useState<{ message: string; danger: boolean; ok: string; resolve: (v: boolean) => void } | null>(null);
+  const ask = useCallback<AskFn>(
+    (message, opts) => new Promise<boolean>((resolve) => setDlg({ message, danger: !!opts?.danger, ok: opts?.ok ?? "確定儲存", resolve })),
+    [],
+  );
+  const answer = (v: boolean) => { dlg?.resolve(v); setDlg(null); };
   const [toast, setToast] = useState<{ msg: string; err: boolean } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const notify: Notify = useCallback((msg, err = false) => {
@@ -722,6 +748,7 @@ export default function AdminPage() {
   async function logout() { await db.auth.signOut(); setState("login"); }
 
   return (
+    <AskCtx.Provider value={ask}>
     <div className="adm">
       {state === "loading" && <p>載入中…</p>}
       {state === "login" && <Login db={db} onDone={check} notify={notify} />}
@@ -763,6 +790,17 @@ export default function AdminPage() {
           {tab !== "profile" && tab !== "hero" && tab !== "video" && tab !== "stories" && tab !== "admins" && lang === "zh-tw" && <ListEditor key={tab} db={db} kind={tab} notify={notify} />}
         </>
       )}
+      {dlg && (
+        <div className="modal-bg" onClick={() => answer(false)} onKeyDown={(e) => e.key === "Escape" && answer(false)}>
+          <div className="modal" role="alertdialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+            <p>{dlg.message}</p>
+            <div className="actions">
+              <button className="b ghost" onClick={() => answer(false)} autoFocus={dlg.danger}>取消</button>
+              <button className={"b" + (dlg.danger ? " danger" : "")} onClick={() => answer(true)} autoFocus={!dlg.danger}>{dlg.ok}</button>
+            </div>
+          </div>
+        </div>
+      )}
       {toast && (
         <div className={"toast" + (toast.err ? " err" : "")} role={toast.err ? "alert" : "status"} onClick={() => setToast(null)}>
           <b>{toast.err ? "✕" : "✓"}</b>
@@ -770,5 +808,6 @@ export default function AdminPage() {
         </div>
       )}
     </div>
+    </AskCtx.Provider>
   );
 }
