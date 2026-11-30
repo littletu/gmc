@@ -650,6 +650,7 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
         return (
           <div className="row" key={id}>
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              {r.show_home && r.status === "published" ? <span className="badge published">主頁顯示</span> : null}
               <span className={"badge " + r.status}>{STATUS_LABEL[String(r.status)]}</span>
               <span className="badge">{r.consent ? "已勾同意公開" : "未同意公開"}</span>
               {r.ref && emails[String(r.ref)] && (
@@ -694,6 +695,10 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
               <div className="f"><label>姓名</label><input type="text" value={String(r.person_name ?? "")} onChange={(e) => edit(id, "person_name", e.target.value)} /></div>
               <div className="f"><label>職稱</label><input type="text" value={String(r.person_title ?? "")} onChange={(e) => edit(id, "person_title", e.target.value)} /></div>
             </div>
+            <label className="chk">
+              <input type="checkbox" checked={!!r.show_home} onChange={(e) => edit(id, "show_home", e.target.checked)} />
+              <span>在主頁顯示{r.status !== "published" ? "（需先上架才會出現）" : ""}</span>
+            </label>
             <div className="f"><label>學習心得</label><textarea value={String(r.quote ?? "")} onChange={(e) => edit(id, "quote", e.target.value)} /></div>
             <div className="actions">
               <button className="b ghost" onClick={() => save(id)}>儲存修改</button>

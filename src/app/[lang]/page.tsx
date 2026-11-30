@@ -203,7 +203,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <h2 className="h2">{profile.share_title}</h2>
         <p style={{ margin: "14px 0 0", fontSize: 15, color: "var(--mut-d)" }}>{profile.share_desc}</p>
         <div className="stories">
-          {stories.slice(0, 3).map((s) => (
+          {stories.filter((s) => s.show_home).map((s) => (
             <StoryCard key={s.id} s={s} />
           ))}
           <div className="card invite">

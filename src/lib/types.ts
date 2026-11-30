@@ -37,6 +37,7 @@ export type Story = {
   status: "pending" | "published" | "hidden";
   sort: number;
   ref: string | null;
+  show_home: boolean;
   created_at: string;
 };
 

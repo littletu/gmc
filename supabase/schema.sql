@@ -255,3 +255,6 @@ update partners set i18n = i18n || jsonb_build_object('en', jsonb_build_object('
 update partners set i18n = i18n || jsonb_build_object('en', jsonb_build_object('name', 'Yonsei University, Korea')) where name = '韓國延世大學' and not (i18n ? 'en');
 update partners set i18n = i18n || jsonb_build_object('en', jsonb_build_object('name', 'Government of Mexico')) where name = '墨西哥政府' and not (i18n ? 'en');
 update partners set i18n = i18n || jsonb_build_object('en', jsonb_build_object('name', 'Ministry of Education, Malaysia')) where name = '馬來西亞教育部' and not (i18n ? 'en');
+
+-- 學員分享：在主頁顯示
+alter table stories add column if not exists show_home boolean not null default false;
