@@ -29,6 +29,7 @@ export type UIStrings = {
   fCompany: string; fIndustryLbl: string; pleaseSelect: string; industryOtherPh: string; fRegionLbl: string; fSizeLbl: string;
   fName: string; fEmail: string; fPersonTitle: string; fQuote: string; fQuotePh: string; fLogo: string; fConsent: string;
   submit: string; submitting: string; doneMsg: string; backToSite: string;
+  installTitle: string; installBody: string; installBtn: string; installLater: string; installIos: string;
   errCompany: string; errConsent: string; errNotReady: string; errEmail: string; errLogoType: string; errLogoSize: string; errSubmit: string;
 };
 
@@ -57,6 +58,9 @@ const zhTw: UIStrings = {
   fQuote: "學習心得", fQuotePh: "學習後，您與公司有什麼改變？", fLogo: "公司 Logo 或照片（JPG / PNG / WebP，2MB 以內）",
   fConsent: "我同意將以上填寫的內容公開顯示在吳銘峰博士的介紹網站上。 *",
   submit: "送出分享", submitting: "送出中…", doneMsg: "已收到您的分享，謝謝！審核通過後會刊登在網站上。", backToSite: "回到網站",
+  installTitle: "把 Dr.Wu 加入手機主畫面", installBody: "加入後，主畫面就會出現 Dr.Wu 圖示，一點就能打開，像 App 一樣方便。",
+  installBtn: "加入主畫面", installLater: "稍後再說",
+  installIos: "點瀏覽器下方的「分享」圖示（方框加向上箭頭），再選「加入主畫面」，主畫面就會出現 Dr.Wu 圖示。",
   errCompany: "請填寫公司名稱", errConsent: "請勾選同意公開顯示", errNotReady: "網站尚未完成設定，請稍後再試", errEmail: "Email 格式不正確",
   errLogoType: "Logo 請上傳 JPG、PNG 或 WebP 圖片", errLogoSize: "Logo 檔案請小於 2MB", errSubmit: "送出失敗，請稍後再試",
 };
@@ -86,6 +90,9 @@ const en: UIStrings = {
   fQuote: "Your learning story", fQuotePh: "What has changed for you and your company since learning?", fLogo: "Company logo or photo (JPG / PNG / WebP, under 2MB)",
   fConsent: "I agree to publicly display the information above on Dr. Wu's introduction website. *",
   submit: "Submit", submitting: "Submitting…", doneMsg: "Thank you! Your story has been received and will be published after review.", backToSite: "Back to the site",
+  installTitle: "Add Dr.Wu to your home screen", installBody: "Once added, the Dr.Wu icon appears on your home screen — one tap to open, just like an app.",
+  installBtn: "Add to home screen", installLater: "Maybe later",
+  installIos: "Tap the Share icon (a square with an up arrow) in your browser, then choose \"Add to Home Screen\" to get the Dr.Wu icon.",
   errCompany: "Please enter your company name", errConsent: "Please agree to public display", errNotReady: "The site is not fully set up yet. Please try again later.", errEmail: "Invalid email format",
   errLogoType: "Please upload a JPG, PNG or WebP image", errLogoSize: "Logo must be under 2MB", errSubmit: "Submission failed. Please try again later.",
 };
