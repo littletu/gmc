@@ -75,6 +75,7 @@ const PROFILE_FIELDS: Field[] = [
   { key: "eyebrow_zh", label: "首頁小標（中文）", half: true },
   { key: "tagline", label: "首頁主標語（可換行）", type: "textarea" },
   { key: "intro", label: "首頁簡介", type: "textarea" },
+  { key: "video_url", label: "首頁影片嵌入網址（留空則不顯示）" },
   { key: "bio_name", label: "簡介卡：姓名" },
   { key: "bio_titles", label: "簡介卡：職稱（一行一個）", type: "textarea" },
   { key: "bio", label: "簡介卡：經歷與理念", type: "textarea" },

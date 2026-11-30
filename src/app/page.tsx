@@ -3,7 +3,7 @@ import StoryCard from "./StoryCard";
 import HeroSlider from "./HeroSlider";
 import Nav from "./Nav";
 import { loadSite } from "@/lib/data";
-import type { Milestone } from "@/lib/types";
+import { safeVideoUrl, type Milestone } from "@/lib/types";
 
 export const revalidate = 60; // 後台更新後最多 60 秒內反映在網站上
 
@@ -41,6 +41,7 @@ export default async function Home() {
   }
 
   const heroUrls = heroImages.length > 0 ? heroImages.map((h) => h.url) : profile.hero_image_url ? [profile.hero_image_url] : [];
+  const videoUrl = safeVideoUrl(profile.video_url);
   const dated = milestones.filter((m) => m.year.trim() !== "");
   const undated = milestones.filter((m) => m.year.trim() === "");
 
@@ -78,6 +79,20 @@ export default async function Home() {
           ))}
         </div>
       </section>
+
+      {videoUrl && (
+        <section id="video" className="vid on-dark">
+          <div className="frame">
+            <iframe
+              src={videoUrl}
+              title={`${profile.name}${profile.name_suffix} 影片介紹`}
+              loading="lazy"
+              allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowFullScreen
+            />
+          </div>
+        </section>
+      )}
 
       <section id="about" className="sec on-light">
         <Label en="ABOUT" zh="關於博士" />

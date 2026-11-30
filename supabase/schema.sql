@@ -198,3 +198,8 @@ create policy story_contacts_submit on story_contacts for insert to anon, authen
 drop policy if exists story_contacts_admin on story_contacts;
 create policy story_contacts_admin on story_contacts for all
   using (is_admin()) with check (is_admin());
+
+-- 首頁影片
+alter table profile add column if not exists video_url text not null default '';
+update profile set video_url = 'https://iframe.mediadelivery.net/embed/825835/062acd7a-f68a-4091-a676-2ac2a8fad1b4'
+where id = 1 and video_url = '';

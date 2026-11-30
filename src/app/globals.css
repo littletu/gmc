@@ -196,3 +196,8 @@ section[id] { scroll-margin-top: 0; }
 .page-light .field input:focus, .page-light .field select:focus, .page-light .field textarea:focus, .page-light .filters select:focus { border-color: var(--gold-l); }
 /* 底部選單維持深色 */
 .page-light .nav { --txt-d: #ede8dc; --mut-d: #a8a398; --gold-d: #c9ad73; --hd: rgba(237, 232, 220, 0.16); color: #ede8dc; }
+
+/* video */
+.vid { padding: 8px 28px 56px; }
+.vid .frame { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--hd); }
+.vid iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }

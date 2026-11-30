@@ -8,6 +8,7 @@ export type Profile = {
   intro: string;
   hero_image_url: string;
   hero_interval: number;
+  video_url: string;
   bio_name: string;
   bio_titles: string;
   bio: string;
@@ -62,3 +63,15 @@ export const INDUSTRIES: { name: string; hint: string }[] = [
 ];
 /** 「其他：xxx」統一歸為「其他」，供篩選使用 */
 export const industryGroup = (v: string) => (v.startsWith("其他") ? "其他" : v);
+
+/** 只允許嵌入常見影片平台的網址，避免放入不明網站 */
+export function safeVideoUrl(u: string | null | undefined): string | null {
+  if (!u) return null;
+  try {
+    const x = new URL(u.trim());
+    const ok = ["iframe.mediadelivery.net", "www.youtube.com", "www.youtube-nocookie.com", "player.vimeo.com"];
+    return x.protocol === "https:" && ok.includes(x.hostname) ? x.toString() : null;
+  } catch {
+    return null;
+  }
+}
