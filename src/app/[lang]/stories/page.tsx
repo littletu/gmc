@@ -58,7 +58,7 @@ export default async function StoriesPage({ params }: { params: Promise<{ lang: 
           stories={display}
           order={order}
           labels={labels}
-          t={{ fRegion: t.fRegion, fIndustry: t.fIndustry, fSize: t.fSize, fAll: t.fAll, countFmt: t.countFmt, clear: t.clear, noMatch: t.noMatch, noStories: t.noStories }}
+          t={{ fRegion: t.fRegion, fIndustry: t.fIndustry, fSize: t.fSize, fAll: t.fAll, countFmt: t.countFmt, clear: t.clear, noMatch: t.noMatch, noStories: t.noStories, searchPh: t.searchPh }}
         />
         <a className="btn" href={`${base}/share`} style={{ marginTop: 36 }}>{t.shareBtn}</a>
         <div className="note">{t.reviewNote}</div>

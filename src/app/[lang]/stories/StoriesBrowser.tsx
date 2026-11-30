@@ -4,7 +4,7 @@ import StoryCard from "../../StoryCard";
 import { industryGroup, type DisplayStory } from "@/lib/types";
 
 type Kind = "region" | "industry" | "size";
-type Strings = { fRegion: string; fIndustry: string; fSize: string; fAll: string; countFmt: string; clear: string; noMatch: string; noStories: string };
+type Strings = { fRegion: string; fIndustry: string; fSize: string; fAll: string; countFmt: string; clear: string; noMatch: string; noStories: string; searchPh: string };
 
 export default function StoriesBrowser({
   stories, order, labels, t,
@@ -17,6 +17,7 @@ export default function StoriesBrowser({
   const [region, setRegion] = useState("");
   const [industry, setIndustry] = useState("");
   const [size, setSize] = useState("");
+  const [kw, setKw] = useState("");
 
   // 篩選用的是資料庫裡的原始值（繁中），顯示用的是各語言標籤
   const options = useMemo(() => {
@@ -35,14 +36,31 @@ export default function StoriesBrowser({
     };
   }, [stories, order, labels]);
 
+  const needle = kw.trim().toLowerCase();
   const shown = stories.filter(
-    (s) => (!region || s.region === region) && (!industry || industryGroup(s.industry) === industry) && (!size || s.size === size),
+    (s) =>
+      (!region || s.region === region) &&
+      (!industry || industryGroup(s.industry) === industry) &&
+      (!size || s.size === size) &&
+      (!needle || `${s.company}\n${s.person_name}`.toLowerCase().includes(needle)),
   );
-  const active = region || industry || size;
+  const active = region || industry || size || needle;
 
   return (
     <>
-      <div className="filters">
+      <div className="searchbar">
+        <input
+          type="search"
+          inputMode="search"
+          enterKeyHint="search"
+          placeholder={t.searchPh}
+          aria-label={t.searchPh}
+          value={kw}
+          onChange={(e) => setKw(e.target.value)}
+        />
+        {kw && <button type="button" aria-label={t.clear} onClick={() => setKw("")}>✕</button>}
+      </div>
+      <div className="filters" style={{ marginTop: 14 }}>
         <div>
           <label htmlFor="f-region">{t.fRegion}</label>
           <select id="f-region" value={region} onChange={(e) => setRegion(e.target.value)}>
@@ -67,7 +85,7 @@ export default function StoriesBrowser({
       </div>
       <div className="filter-bar">
         <span>{t.countFmt.replace("{n}", String(shown.length))}</span>
-        {active && <button onClick={() => { setRegion(""); setIndustry(""); setSize(""); }}>{t.clear}</button>}
+        {active && <button onClick={() => { setRegion(""); setIndustry(""); setSize(""); setKw(""); }}>{t.clear}</button>}
       </div>
       <div className="stories" style={{ marginTop: 16 }}>
         {shown.map((s) => <StoryCard key={s.id} s={s} />)}

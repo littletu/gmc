@@ -23,7 +23,7 @@ export type UIStrings = {
   viewAll: string; shareBtn: string; reviewNote: string;
   // stories page
   back: string; backHome: string; storiesTitle: string; storiesDesc: string; storiesLoadErr: string;
-  fRegion: string; fIndustry: string; fSize: string; fAll: string; countFmt: string; clear: string; noMatch: string; noStories: string;
+  fRegion: string; fIndustry: string; fSize: string; fAll: string; countFmt: string; clear: string; noMatch: string; noStories: string; searchPh: string;
   // share page / form
   shareTitle: string; shareDesc: string;
   fCompany: string; fIndustryLbl: string; pleaseSelect: string; industryOtherPh: string; fRegionLbl: string; fSizeLbl: string;
@@ -51,7 +51,7 @@ const zhTw: UIStrings = {
   back: "← 返回", backHome: "← 返回首頁", storiesTitle: "企業家的學習見證", storiesDesc: "依地區、產業與企業人數，找到和您最相近的分享。",
   storiesLoadErr: "內容暫時無法載入，請稍後再試。",
   fRegion: "地區", fIndustry: "產業", fSize: "人數", fAll: "全部", countFmt: "共 {n} 則分享", clear: "清除篩選",
-  noMatch: "沒有符合條件的分享，請調整篩選條件。", noStories: "目前還沒有分享。",
+  noMatch: "沒有符合條件的分享，請調整篩選條件。", noStories: "目前還沒有分享。", searchPh: "搜尋公司名稱或姓名",
   shareTitle: "分享您的企業與學習心得", shareDesc: "填寫後會先交由我們審核，通過才會刊登在網站上。",
   fCompany: "公司名稱 *", fIndustryLbl: "產業別", pleaseSelect: "請選擇", industryOtherPh: "請說明您的產業",
   fRegionLbl: "公司所在地區", fSizeLbl: "公司規模", fName: "姓名", fEmail: "Email（僅供審核聯絡，不會公開）", fPersonTitle: "職稱",
@@ -83,7 +83,7 @@ const en: UIStrings = {
   back: "← Back", backHome: "← Back to home", storiesTitle: "Entrepreneurs on Their Learning", storiesDesc: "Filter by region, industry and company size to find stories closest to yours.",
   storiesLoadErr: "Content is temporarily unavailable. Please try again later.",
   fRegion: "Region", fIndustry: "Industry", fSize: "Size", fAll: "All", countFmt: "{n} stories", clear: "Clear filters",
-  noMatch: "No stories match your filters. Please adjust them.", noStories: "No stories yet.",
+  noMatch: "No stories match your filters. Please adjust them.", noStories: "No stories yet.", searchPh: "Search company or name",
   shareTitle: "Share Your Business & Learning Story", shareDesc: "Your submission will be reviewed before it is published on the site.",
   fCompany: "Company name *", fIndustryLbl: "Industry", pleaseSelect: "Please select", industryOtherPh: "Please describe your industry",
   fRegionLbl: "Country / region", fSizeLbl: "Company size", fName: "Name", fEmail: "Email (for review contact only, never shown publicly)", fPersonTitle: "Job title",
