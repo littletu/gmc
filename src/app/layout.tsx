@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "吳銘峰博士｜給企業家的管理智慧",
   description: "融合東西方管理哲學與現代管理科學，陪伴企業家把經典落實到每一次決策、每一個團隊。",
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0c0c0c" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0c0c0c" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

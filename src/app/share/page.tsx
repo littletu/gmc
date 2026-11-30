@@ -4,7 +4,7 @@ export const metadata = { title: "分享我的企業與學習心得｜吳銘峰�
 
 export default function SharePage() {
   return (
-    <div className="wrap on-dark" style={{ minHeight: "100vh", padding: "56px 28px 72px" }}>
+    <div className="wrap on-light page-light" style={{ minHeight: "100vh", padding: "56px 28px 72px" }}>
       <a href="/#share" style={{ fontSize: 13, letterSpacing: "0.2em", color: "var(--mut-d)" }}>← 返回</a>
       <div style={{ marginTop: 28 }}>
         <div className="label">
