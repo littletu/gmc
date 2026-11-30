@@ -46,3 +46,30 @@ export function richText(input: string | null | undefined): string {
     },
   });
 }
+
+/**
+ * 學員分享的心得：內容可能來自公開表單，用更嚴格的白名單（不含圖片、影片、表格）。
+ */
+export function richStory(input: string | null | undefined): string {
+  const s = (input ?? "").trim();
+  if (!s) return "";
+  if (!looksLikeHtml(s)) return escapeHtml(s).replace(/\r?\n/g, "<br>");
+  return sanitizeHtml(s, {
+    allowedTags: ["p", "br", "strong", "b", "em", "i", "u", "s", "mark", "small", "ul", "ol", "li", "blockquote", "span", "a"],
+    allowedAttributes: { a: ["href", "title", "target", "rel"] },
+    allowedSchemes: ["http", "https", "mailto", "tel"],
+    allowProtocolRelative: false,
+    transformTags: {
+      a: (tag, attribs) => {
+        const out: Record<string, string> = { ...attribs };
+        if (out.href && /^https?:/i.test(out.href)) {
+          out.target = "_blank";
+          out.rel = "noopener noreferrer nofollow ugc";
+        } else {
+          delete out.target;
+        }
+        return { tagName: tag, attribs: out };
+      },
+    },
+  });
+}

@@ -732,7 +732,7 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
               <input type="checkbox" checked={!!r.show_home} onChange={(e) => edit(id, "show_home", e.target.checked)} />
               <span>在主頁顯示{r.status !== "published" ? "（需先上架才會出現）" : ""}</span>
             </label>
-            <div className="f"><label>學習心得</label><textarea value={String(r.quote ?? "")} onChange={(e) => edit(id, "quote", e.target.value)} /></div>
+            <div className="f"><label>學習心得</label><textarea value={String(r.quote ?? "")} onChange={(e) => edit(id, "quote", e.target.value)} /><HtmlPreview html={String(r.quote ?? "")} /></div>
             <div className="actions">
               <button className="b ghost" onClick={() => save(id)}>儲存修改</button>
               {r.status !== "published" && <button className="b" onClick={() => setStatus(id, "published")}>上架</button>}

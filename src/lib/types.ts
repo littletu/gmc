@@ -79,4 +79,4 @@ export function safeVideoUrl(u: string | null | undefined): string | null {
   }
 }
 
-export type DisplayStory = Story & { region_l: string; industry_l: string; size_l: string };
+export type DisplayStory = Story & { quote_html: string; region_l: string; industry_l: string; size_l: string };

@@ -17,10 +17,10 @@ export default function StoryCard({ s }: { s: DisplayStory }) {
           {meta && <div className="meta">{meta}</div>}
         </div>
       </div>
-      {s.quote && (
+      {s.quote_html && (
         <div className="q">
           <i>“</i>
-          {s.quote}
+          <span className="q-body" dangerouslySetInnerHTML={{ __html: s.quote_html }} />
         </div>
       )}
       {who && <div className="who">{who}</div>}

@@ -1,4 +1,5 @@
 import "server-only";
+import { richStory } from "./rich";
 import * as OpenCC from "opencc-js";
 import type { Lang, UIStrings } from "./i18n";
 import { UI_BASE, INDUSTRY_EN, REGION_EN, SIZE_EN } from "./i18n";
@@ -54,6 +55,7 @@ export function localizeStories(stories: Story[], lang: Lang): DisplayStory[] {
     person_name: lang === "zh-cn" ? cn(s.person_name) : s.person_name,
     person_title: lang === "zh-cn" ? cn(s.person_title) : s.person_title,
     quote: lang === "zh-cn" ? cn(s.quote) : s.quote,
+    quote_html: richStory(lang === "zh-cn" ? cn(s.quote) : s.quote),
     region_l: labelFor(lang, "region", s.region),
     industry_l: labelFor(lang, "industry", s.industry),
     size_l: labelFor(lang, "size", s.size),
