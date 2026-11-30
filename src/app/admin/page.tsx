@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getBrowserClient, hasSupabase } from "@/lib/supabase";
-import { SIZES, REGIONS, INDUSTRIES } from "@/lib/types";
+import { SIZES, REGIONS, INDUSTRIES, safeVideoUrl } from "@/lib/types";
 
 type Row = Record<string, string | number | boolean | null>;
 type Field = { key: string; label: string; type?: "text" | "textarea" | "number"; half?: boolean };
@@ -10,6 +10,7 @@ type Field = { key: string; label: string; type?: "text" | "textarea" | "number"
 const TABS = [
   { id: "profile", label: "博士簡介" },
   { id: "hero", label: "首頁照片" },
+  { id: "video", label: "首頁影片" },
   { id: "stats", label: "數據" },
   { id: "milestones", label: "成果時間軸" },
   { id: "values", label: "三個價值" },
@@ -75,7 +76,6 @@ const PROFILE_FIELDS: Field[] = [
   { key: "eyebrow_zh", label: "首頁小標（中文）", half: true },
   { key: "tagline", label: "首頁主標語（可換行）", type: "textarea" },
   { key: "intro", label: "首頁簡介", type: "textarea" },
-  { key: "video_url", label: "首頁影片嵌入網址（留空則不顯示）" },
   { key: "bio_name", label: "簡介卡：姓名" },
   { key: "bio_titles", label: "簡介卡：職稱（一行一個）", type: "textarea" },
   { key: "bio", label: "簡介卡：經歷與理念", type: "textarea" },
@@ -277,6 +277,69 @@ function AdminsEditor({ db, me, notify }: { db: SupabaseClient; me: string; noti
           <button className="b danger" onClick={() => remove(String(r.email))}>移除</button>
         </div>
       ))}
+    </div>
+  );
+}
+
+
+/* ---------- 首頁影片 ---------- */
+function VideoEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
+  const [saved, setSaved] = useState<string | null>(null);
+  const [url, setUrl] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    db.from("profile").select("video_url").eq("id", 1).maybeSingle().then(({ data, error }) => {
+      if (error) notify(error.message + "（若提示找不到欄位，請先執行 migration-video.sql）", true);
+      const v = String(data?.video_url ?? "");
+      setSaved(v);
+      setUrl(v);
+    });
+  }, [db, notify]);
+  if (saved === null) return <p>載入中…</p>;
+
+  const preview = safeVideoUrl(url);
+  async function save(next: string) {
+    const v = next.trim();
+    if (v && !safeVideoUrl(v)) return notify("只支援 Bunny、YouTube、Vimeo 的嵌入網址（https 開頭）", true);
+    setBusy(true);
+    const { data, error } = await db.from("profile").update({ video_url: v }).eq("id", 1).select("id");
+    setBusy(false);
+    if (error) return notify("儲存失敗：" + error.message, true);
+    if (!data || data.length === 0) return notify("儲存失敗：沒有權限，請重新登入再試", true);
+    setSaved(v);
+    setUrl(v);
+    notify(v ? "影片已儲存（網站約 1 分鐘內更新）" : "已移除影片");
+  }
+  return (
+    <div className="row">
+      <div className="f">
+        <label>影片嵌入網址（留空則首頁不顯示影片）</label>
+        <input type="text" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://iframe.mediadelivery.net/embed/..." />
+        <div style={{ fontSize: 13, color: "var(--mut-d)", marginTop: 6 }}>
+          支援 Bunny Stream、YouTube（/embed/ 網址）、Vimeo（player.vimeo.com）。
+        </div>
+      </div>
+      {url.trim() && !preview && <div style={{ color: "#e8a79b", fontSize: 14 }}>這個網址不能使用，請確認是 https 開頭的嵌入網址。</div>}
+      {preview && (
+        <div>
+          <div style={{ fontSize: 12, color: "var(--mut-d)", marginBottom: 6 }}>預覽</div>
+          <div style={{ position: "relative", aspectRatio: "16 / 9", background: "#000" }}>
+            <iframe
+              key={preview}
+              src={preview}
+              title="影片預覽"
+              loading="lazy"
+              allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowFullScreen
+              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }}
+            />
+          </div>
+        </div>
+      )}
+      <div className="actions">
+        <button className="b" onClick={() => save(url)} disabled={busy || url.trim() === saved}>{busy ? "儲存中…" : "儲存"}</button>
+        <button className="b danger" onClick={() => save("")} disabled={busy || !saved}>移除影片</button>
+      </div>
     </div>
   );
 }
@@ -598,10 +661,11 @@ export default function AdminPage() {
             ))}
           </div>
           {tab === "profile" && <ProfileEditor db={db} notify={notify} />}
+          {tab === "video" && <VideoEditor db={db} notify={notify} />}
           {tab === "hero" && <HeroEditor db={db} notify={notify} />}
           {tab === "admins" && <AdminsEditor db={db} me={email} notify={notify} />}
           {tab === "stories" && <StoriesEditor db={db} notify={notify} />}
-          {tab !== "profile" && tab !== "hero" && tab !== "stories" && tab !== "admins" && <ListEditor key={tab} db={db} kind={tab} notify={notify} />}
+          {tab !== "profile" && tab !== "hero" && tab !== "video" && tab !== "stories" && tab !== "admins" && <ListEditor key={tab} db={db} kind={tab} notify={notify} />}
         </>
       )}
       {toast && (
