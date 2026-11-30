@@ -242,3 +242,17 @@ section[id] { scroll-margin-top: 0; }
 .searchbar input::placeholder { color: var(--mut-d); opacity: 0.8; }
 .searchbar input:focus { outline: none; border-color: var(--gold-d); }
 .searchbar button { position: absolute; right: 0; top: 0; width: 52px; height: 52px; background: transparent; border: 0; color: var(--mut-d); font-size: 16px; }
+
+/* 課程說明（可使用 HTML） */
+.acc-body p { margin: 0 0 0.8em; }
+.acc-body ul, .acc-body ol { margin: 0 0 0.8em; padding-left: 1.3em; }
+.acc-body li { margin: 0.2em 0; }
+.acc-body a { color: var(--gold-l); text-decoration: underline; text-underline-offset: 3px; }
+.acc-body strong, .acc-body b { color: var(--ink); }
+.acc-body h3, .acc-body h4, .acc-body h5 { margin: 1em 0 0.4em; font-family: var(--serif); color: var(--ink); line-height: 1.5; }
+.acc-body img { max-width: 100%; height: auto; display: block; margin: 0.8em 0; }
+.acc-body iframe { width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; display: block; margin: 0.8em 0; background: #000; }
+.acc-body blockquote { margin: 0 0 0.8em; padding-left: 14px; border-left: 2px solid var(--gold-l); }
+.acc-body table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 0.8em 0; }
+.acc-body th, .acc-body td { border: 1px solid var(--hl); padding: 6px 8px; text-align: left; }
+.acc-body > :last-child { margin-bottom: 0; }

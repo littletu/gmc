@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
-import type { Course } from "@/lib/types";
 
-export default function Courses({ items }: { items: Course[] }) {
+export type CourseItem = { id: number; title: string; html: string };
+
+export default function Courses({ items }: { items: CourseItem[] }) {
   const [open, setOpen] = useState<number>(items[0]?.id ?? -1);
   return (
     <div className="acc">
@@ -14,7 +15,7 @@ export default function Courses({ items }: { items: Course[] }) {
               <span>{c.title}</span>
               <span className="m">{isOpen ? "−" : "+"}</span>
             </button>
-            {isOpen && <div className="acc-body">{c.description}</div>}
+            {isOpen && <div className="acc-body" dangerouslySetInnerHTML={{ __html: c.html }} />}
           </div>
         );
       })}

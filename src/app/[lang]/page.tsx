@@ -8,6 +8,7 @@ import LangSwitch from "../LangSwitch";
 import { loadSite } from "@/lib/data";
 import { getUI, localizeSite } from "@/lib/i18n-server";
 import { HTML_LANG, isLang, pathFor, prefix, type Lang } from "@/lib/i18n";
+import { richText } from "@/lib/rich";
 import { safeVideoUrl, type Milestone } from "@/lib/types";
 
 export const revalidate = 60; // 後台更新後最多 60 秒內反映在網站上
@@ -183,7 +184,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <section id="courses" className="sec on-light">
           <Label en={t.coursesEn} zh={t.coursesZh} />
           <div className="hint">{t.coursesHint}</div>
-          <Courses items={courses} />
+          <Courses items={courses.map((c) => ({ id: c.id, title: c.title, html: richText(c.description) }))} />
         </section>
       )}
 

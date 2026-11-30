@@ -359,6 +359,19 @@ function VideoEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
   );
 }
 
+
+/* 課程說明的 HTML 預覽：放在沒有執行權限的 iframe 裡，貼上的程式碼不會執行 */
+function HtmlPreview({ html }: { html: string }) {
+  if (!html.trim()) return null;
+  const doc = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:12px;font:15px/1.8 system-ui,"Noto Sans TC",sans-serif;color:#5f5b52;background:#f4f1ea}p{margin:0 0 .8em}img{max-width:100%;height:auto}iframe{width:100%;aspect-ratio:16/9;border:0}a{color:#7a5c22}ul,ol{padding-left:1.3em;margin:0 0 .8em}</style>${/<\/?[a-z][\s\S]*?>/i.test(html) ? html : html.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>")}`;
+  return (
+    <div>
+      <div style={{ fontSize: 12, color: "var(--mut-d)", margin: "8px 0 4px" }}>前台顯示預覽（不安全的內容在前台會被自動移除）</div>
+      <iframe title="預覽" sandbox="" srcDoc={doc} style={{ width: "100%", height: 180, border: "1px solid var(--hd)", background: "#f4f1ea" }} />
+    </div>
+  );
+}
+
 /* ---------- 一般清單（數據、成果、價值、課程、合作） ---------- */
 const LISTS: Record<string, { table: string; fields: Field[]; blank: Row; hint?: string }> = {
   stats: {
@@ -393,6 +406,7 @@ const LISTS: Record<string, { table: string; fields: Field[]; blank: Row; hint?:
   },
   courses: {
     table: "courses",
+    hint: "課程說明可以直接寫 HTML，例如 <b>粗體</b>、<br>、<ul><li>清單</li></ul>、<a href=\"https://…\">連結</a>、<img src=\"https://…\">，或貼上 YouTube／Vimeo／Bunny 的 <iframe> 影片。純文字會保留換行。儲存後前台會自動過濾不安全的內容。",
     fields: [
       { key: "title", label: "課程名稱" },
       { key: "description", label: "課程說明", type: "textarea" },
@@ -470,6 +484,7 @@ function ListEditor({ db, kind, notify }: { db: SupabaseClient; kind: string; no
               ) : (
                 <input type="text" value={String(r[f.key] ?? "")} onChange={(e) => edit(i, f.key, e.target.value)} />
               )}
+              {kind === "courses" && f.key === "description" && <HtmlPreview html={String(r[f.key] ?? "")} />}
             </div>
           ))}
           <div className="actions">
@@ -560,6 +575,7 @@ function TranslateEditor({ db, kind, lang, notify }: { db: SupabaseClient; kind:
               ) : (
                 <input type="text" value={valueOf(r, f.key)} onChange={(e) => edit(r.id, f.key, e.target.value)} />
               )}
+              {kind === "courses" && f.key === "description" && <HtmlPreview html={valueOf(r, f.key)} />}
             </div>
           ))}
           <div className="actions"><button className="b" onClick={() => save(r)}>儲存{LANG_NAME[lang]}</button></div>
