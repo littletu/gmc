@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/track";
 import { useEffect, useRef, useState } from "react";
 
 type Strings = { installTitle: string; installBody: string; installBtn: string; installLater: string; installIos: string };
@@ -38,6 +39,7 @@ export default function InstallPrompt({ t }: { t: Strings }) {
       reveal("android");
     };
     const onInstalled = () => {
+      track("pwa_installed");
       try { localStorage.setItem(KEY, "-1"); } catch { /* ignore */ }
       setShow(false);
     };
@@ -62,6 +64,7 @@ export default function InstallPrompt({ t }: { t: Strings }) {
     if (!ev) return later();
     await ev.prompt();
     const { outcome } = await ev.userChoice;
+    track("pwa_prompt", { outcome });
     try { localStorage.setItem(KEY, outcome === "accepted" ? "-1" : String(Date.now())); } catch { /* ignore */ }
     deferred.current = null;
     setShow(false);

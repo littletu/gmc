@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/track";
 import { useState } from "react";
 import { getBrowserClient, hasSupabase } from "@/lib/supabase";
 import { SIZES, REGIONS, INDUSTRIES } from "@/lib/types";
@@ -66,7 +67,7 @@ export default function ShareForm({ t, labels, homeHref }: { t: UIStrings; label
         // 聯絡 Email 另存，不會公開；失敗不影響分享本身
         await db.from("story_contacts").insert({ ref, email });
       }
-      setDone(true);
+      track("share_submit"); setDone(true);
     } catch (err) {
       setError(err instanceof Error ? `${t.errSubmit}（${err.message}）` : t.errSubmit);
     } finally {

@@ -219,8 +219,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <div className="who">{t.inviteWho}</div>
           </div>
         </div>
-        <a className="btn" href={`${shareBase}/stories`} style={{ marginTop: 28 }}>{t.viewAll}</a>
-        <a className="btn ghost" href={`${shareBase}/share`} style={{ marginTop: 12 }}>{t.shareBtn}</a>
+        <a className="btn" data-track="view_all_stories" href={`${shareBase}/stories`} style={{ marginTop: 28 }}>{t.viewAll}</a>
+        <a className="btn ghost" data-track="share_click" href={`${shareBase}/share`} style={{ marginTop: 12 }}>{t.shareBtn}</a>
         <div className="note">{t.reviewNote}</div>
       </section>
 
