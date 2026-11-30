@@ -32,6 +32,7 @@ export type Story = {
   person_name: string;
   person_title: string;
   quote: string;
+  website: string;
   logo_url: string;
   consent: boolean;
   status: "pending" | "published" | "hidden";
@@ -80,3 +81,16 @@ export function safeVideoUrl(u: string | null | undefined): string | null {
 }
 
 export type DisplayStory = Story & { quote_html: string; region_l: string; industry_l: string; size_l: string };
+
+/** 公司網站：只接受 http/https，沒寫開頭時補上 https://；不合格回傳 null */
+export function safeWebUrl(u: string | null | undefined): string | null {
+  const s = (u ?? "").trim();
+  if (!s || /\s/.test(s)) return null;
+  try {
+    const x = new URL(/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : `https://${s}`);
+    if (!/^https?:$/.test(x.protocol) || !x.hostname.includes(".")) return null;
+    return x.toString();
+  } catch {
+    return null;
+  }
+}

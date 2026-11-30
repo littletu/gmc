@@ -259,3 +259,6 @@ section[id] { scroll-margin-top: 0; }
 .acc-body table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 0.8em 0; }
 .acc-body th, .acc-body td { border: 1px solid var(--hl); padding: 6px 8px; text-align: left; }
 .acc-body > :last-child { margin-bottom: 0; }
+
+.card .co a { color: inherit; text-decoration: underline; text-decoration-color: var(--gold-d); text-underline-offset: 4px; }
+.card .co a .ext { color: var(--gold-d); font-size: 0.85em; }

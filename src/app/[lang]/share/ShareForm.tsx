@@ -1,5 +1,6 @@
 "use client";
 import { track } from "@/lib/track";
+import { safeWebUrl } from "@/lib/types";
 import { useState } from "react";
 import { getBrowserClient, hasSupabase } from "@/lib/supabase";
 import { SIZES, REGIONS, INDUSTRIES } from "@/lib/types";
@@ -52,6 +53,7 @@ export default function ShareForm({ t, labels, homeHref }: { t: UIStrings; label
       const { error: insErr } = await db.from("stories").insert({
         ref,
         company,
+        website: safeWebUrl(String(f.get("website") || "")) ?? "",
         industry: industryValue,
         size: String(f.get("size") || ""),
         region: String(f.get("region") || ""),
@@ -89,6 +91,10 @@ export default function ShareForm({ t, labels, homeHref }: { t: UIStrings; label
       <div className="field">
         <label htmlFor="company">{t.fCompany}</label>
         <input id="company" name="company" type="text" maxLength={80} required />
+      </div>
+      <div className="field">
+        <label htmlFor="website">{t.fWebsite}</label>
+        <input id="website" name="website" type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" maxLength={200} placeholder={t.fWebsitePh} />
       </div>
       <div className="field">
         <label htmlFor="industry">{t.fIndustryLbl}</label>

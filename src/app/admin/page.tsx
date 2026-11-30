@@ -725,6 +725,7 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
                 </select>
               </div>
               <div className="f"><label>排序（小的在前，0 代表依時間）</label><input type="number" value={Number(r.sort ?? 0)} onChange={(e) => edit(id, "sort", Number(e.target.value))} /></div>
+              <div className="f"><label>公司網站（顯示在公司名稱上，只接受 http/https）</label><input type="text" inputMode="url" value={String(r.website ?? "")} onChange={(e) => edit(id, "website", e.target.value)} /></div>
               <div className="f"><label>姓名</label><input type="text" value={String(r.person_name ?? "")} onChange={(e) => edit(id, "person_name", e.target.value)} /></div>
               <div className="f"><label>職稱</label><input type="text" value={String(r.person_title ?? "")} onChange={(e) => edit(id, "person_title", e.target.value)} /></div>
             </div>

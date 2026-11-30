@@ -258,3 +258,5 @@ update partners set i18n = i18n || jsonb_build_object('en', jsonb_build_object('
 
 -- 學員分享：在主頁顯示
 alter table stories add column if not exists show_home boolean not null default false;
+
+alter table stories add column if not exists website text not null default '';

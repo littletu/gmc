@@ -27,7 +27,7 @@ export type UIStrings = {
   // share page / form
   shareTitle: string; shareDesc: string;
   fCompany: string; fIndustryLbl: string; pleaseSelect: string; industryOtherPh: string; fRegionLbl: string; fSizeLbl: string;
-  fName: string; fEmail: string; fPersonTitle: string; fQuote: string; fQuotePh: string; fLogo: string; fConsent: string;
+  fName: string; fWebsite: string; fWebsitePh: string; fEmail: string; fPersonTitle: string; fQuote: string; fQuotePh: string; fLogo: string; fConsent: string;
   submit: string; submitting: string; doneMsg: string; backToSite: string;
   installTitle: string; installBody: string; installBtn: string; installLater: string; installIos: string;
   errCompany: string; errConsent: string; errNotReady: string; errEmail: string; errLogoType: string; errLogoSize: string; errSubmit: string;
@@ -54,7 +54,7 @@ const zhTw: UIStrings = {
   noMatch: "沒有符合條件的分享，請調整篩選條件。", noStories: "目前還沒有分享。", searchPh: "搜尋公司名稱或姓名",
   shareTitle: "分享您的企業與學習心得", shareDesc: "填寫後會先交由我們審核，通過才會刊登在網站上。",
   fCompany: "公司名稱 *", fIndustryLbl: "產業別", pleaseSelect: "請選擇", industryOtherPh: "請說明您的產業",
-  fRegionLbl: "公司所在地區", fSizeLbl: "公司規模", fName: "姓名", fEmail: "Email（僅供審核聯絡，不會公開）", fPersonTitle: "職稱",
+  fRegionLbl: "公司所在地區", fSizeLbl: "公司規模", fName: "姓名", fWebsite: "公司網站（選填，會公開）", fWebsitePh: "例如 www.example.com", fEmail: "Email（僅供審核聯絡，不會公開）", fPersonTitle: "職稱",
   fQuote: "學習心得", fQuotePh: "學習後，您與公司有什麼改變？", fLogo: "公司 Logo 或照片（JPG / PNG / WebP，2MB 以內）",
   fConsent: "我同意將以上填寫的內容公開顯示在吳銘峰博士的介紹網站上。 *",
   submit: "送出分享", submitting: "送出中…", doneMsg: "已收到您的分享，謝謝！審核通過後會刊登在網站上。", backToSite: "回到網站",
@@ -86,7 +86,7 @@ const en: UIStrings = {
   noMatch: "No stories match your filters. Please adjust them.", noStories: "No stories yet.", searchPh: "Search company or name",
   shareTitle: "Share Your Business & Learning Story", shareDesc: "Your submission will be reviewed before it is published on the site.",
   fCompany: "Company name *", fIndustryLbl: "Industry", pleaseSelect: "Please select", industryOtherPh: "Please describe your industry",
-  fRegionLbl: "Country / region", fSizeLbl: "Company size", fName: "Name", fEmail: "Email (for review contact only, never shown publicly)", fPersonTitle: "Job title",
+  fRegionLbl: "Country / region", fSizeLbl: "Company size", fName: "Name", fWebsite: "Company website (optional, shown publicly)", fWebsitePh: "e.g. www.example.com", fEmail: "Email (for review contact only, never shown publicly)", fPersonTitle: "Job title",
   fQuote: "Your learning story", fQuotePh: "What has changed for you and your company since learning?", fLogo: "Company logo or photo (JPG / PNG / WebP, under 2MB)",
   fConsent: "I agree to publicly display the information above on Dr. Wu's introduction website. *",
   submit: "Submit", submitting: "Submitting…", doneMsg: "Thank you! Your story has been received and will be published after review.", backToSite: "Back to the site",

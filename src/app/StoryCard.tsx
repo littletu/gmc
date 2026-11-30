@@ -1,7 +1,8 @@
-import type { DisplayStory } from "@/lib/types";
+import { safeWebUrl, type DisplayStory } from "@/lib/types";
 
 export default function StoryCard({ s }: { s: DisplayStory }) {
   const meta = [s.region_l, s.industry_l, s.size_l].filter(Boolean).join("　·　");
+  const url = safeWebUrl(s.website);
   const who = [s.person_name, s.person_title].filter(Boolean).join("　·　");
   return (
     <div className="card">
@@ -13,7 +14,9 @@ export default function StoryCard({ s }: { s: DisplayStory }) {
           </div>
         ) : null}
         <div>
-          <div className="co">{s.company}</div>
+          <div className="co">
+            {url ? <a href={url} target="_blank" rel="noopener noreferrer nofollow ugc" data-track="story_website">{s.company}<span aria-hidden="true" className="ext"> ↗</span></a> : s.company}
+          </div>
           {meta && <div className="meta">{meta}</div>}
         </div>
       </div>
