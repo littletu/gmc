@@ -41,8 +41,8 @@ export default async function StoriesPage({ params }: { params: Promise<{ lang: 
     <div className="wrap on-light page-light" style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <div style={{ padding: "56px 28px 72px", flex: 1 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
-          <a href={base || "/"} style={{ fontSize: 13, letterSpacing: "0.12em", color: "var(--mut-d)", minHeight: 44, display: "inline-flex", alignItems: "center" }}>{t.backHome}</a>
           <LangSwitch lang={lang} path="/stories" />
+          <a href={base || "/"} style={{ fontSize: 13, letterSpacing: "0.12em", color: "var(--mut-d)", minHeight: 44, display: "inline-flex", alignItems: "center" }}>{t.backHome}</a>
         </div>
         <div style={{ marginTop: 20 }}>
           <div className="label">

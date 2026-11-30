@@ -29,8 +29,8 @@ export default async function SharePage({ params }: { params: Promise<{ lang: st
   return (
     <div className="wrap on-light page-light" style={{ minHeight: "100vh", padding: "56px 28px 72px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
-        <a href={`${base}/stories`} style={{ fontSize: 13, letterSpacing: "0.12em", color: "var(--mut-d)", minHeight: 44, display: "inline-flex", alignItems: "center" }}>{t.back}</a>
         <LangSwitch lang={lang} path="/share" />
+        <a href={`${base}/stories`} style={{ fontSize: 13, letterSpacing: "0.12em", color: "var(--mut-d)", minHeight: 44, display: "inline-flex", alignItems: "center" }}>{t.back}</a>
       </div>
       <div style={{ marginTop: 20 }}>
         <div className="label">
