@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getBrowserClient, hasSupabase } from "@/lib/supabase";
-import { SIZES, REGIONS, INDUSTRIES, safeVideoUrl } from "@/lib/types";
+import { SIZES, REGIONS, INDUSTRIES, safeVideoUrl, type I18n } from "@/lib/types";
+import { LANGS, LANG_NAME, type Lang } from "@/lib/i18n";
 
 type Row = Record<string, string | number | boolean | null>;
 type Field = { key: string; label: string; type?: "text" | "textarea" | "number"; half?: boolean };
@@ -466,6 +467,90 @@ function ListEditor({ db, kind, notify }: { db: SupabaseClient; kind: string; no
   );
 }
 
+
+/* ---------- 翻譯（簡體中文、English） ---------- */
+type TField = { key: string; label: string; area?: boolean };
+const TRANS: Record<string, { table: string; single?: boolean; fields: TField[] }> = {
+  profile: {
+    table: "profile", single: true,
+    fields: [
+      { key: "name", label: "姓名（首頁大字）" },
+      { key: "name_suffix", label: "稱謂" },
+      { key: "eyebrow_en", label: "首頁小標（上）" },
+      { key: "eyebrow_zh", label: "首頁小標（下）" },
+      { key: "tagline", label: "首頁主標語（可換行）", area: true },
+      { key: "intro", label: "首頁簡介", area: true },
+      { key: "bio_name", label: "簡介卡：姓名" },
+      { key: "bio_titles", label: "簡介卡：職稱（一行一個）", area: true },
+      { key: "bio", label: "簡介卡：經歷與理念", area: true },
+      { key: "share_title", label: "企業分享：標題" },
+      { key: "share_desc", label: "企業分享：說明", area: true },
+      { key: "footer", label: "頁尾文字" },
+    ],
+  },
+  stats: { table: "stats", fields: [{ key: "value", label: "數字" }, { key: "suffix", label: "後綴" }, { key: "label", label: "說明文字" }] },
+  milestones: { table: "milestones", fields: [{ key: "title", label: "標題" }, { key: "description", label: "說明", area: true }] },
+  values: { table: "values", fields: [{ key: "title", label: "標題" }, { key: "description", label: "說明", area: true }] },
+  courses: { table: "courses", fields: [{ key: "title", label: "課程名稱" }, { key: "description", label: "課程說明", area: true }] },
+  partners: { table: "partners", fields: [{ key: "name", label: "機構名稱" }] },
+};
+const TRANS_TABS = Object.keys(TRANS);
+
+type TRow = { id: number; i18n?: I18n | null; [k: string]: unknown };
+
+function TranslateEditor({ db, kind, lang, notify }: { db: SupabaseClient; kind: string; lang: Lang; notify: Notify }) {
+  const cfg = TRANS[kind];
+  const [rows, setRows] = useState<TRow[] | null>(null);
+  const load = useCallback(async () => {
+    let q = db.from(cfg.table).select("*");
+    q = cfg.single ? q.eq("id", 1) : q.order("sort").order("id");
+    const { data, error } = await q;
+    if (error) notify(error.message + "（若提示找不到欄位 i18n，請先執行 migration-i18n.sql）", true);
+    setRows((data as TRow[]) ?? []);
+  }, [db, cfg, notify]);
+  useEffect(() => { setRows(null); load(); }, [load]);
+  if (!rows) return <p>載入中…</p>;
+
+  const valueOf = (r: TRow, k: string) => r.i18n?.[lang]?.[k] ?? "";
+  const edit = (id: number, k: string, v: string) =>
+    setRows(rows.map((r) => (r.id !== id ? r : { ...r, i18n: { ...(r.i18n ?? {}), [lang]: { ...(r.i18n?.[lang] ?? {}), [k]: v } } })));
+  async function save(r: TRow) {
+    // 空白欄位不存，前台會自動沿用／轉換繁體內容
+    const mine = Object.fromEntries(Object.entries(r.i18n?.[lang] ?? {}).filter(([, v]) => v.trim() !== ""));
+    const next: I18n = { ...(r.i18n ?? {}), [lang]: mine };
+    if (Object.keys(mine).length === 0) delete next[lang];
+    const { data, error } = await db.from(cfg.table).update({ i18n: next }).eq("id", r.id).select("id");
+    if (error) return notify("儲存失敗：" + error.message, true);
+    if (!data || data.length === 0) return notify("儲存失敗：沒有權限或資料不存在，請重新登入再試", true);
+    notify("已儲存（網站約 1 分鐘內更新）");
+  }
+  const hint = lang === "zh-cn"
+    ? "留空的欄位會自動由繁體轉成簡體；只在自動轉換不理想時才需要填寫。"
+    : "留空的欄位，英文版會顯示繁體中文。請逐欄填入英文。";
+  return (
+    <div>
+      <p style={{ color: "var(--mut-d)", fontSize: 14 }}>{hint}</p>
+      {rows.map((r) => (
+        <div className="row" key={r.id}>
+          {kind === "milestones" && r.year ? <div style={{ color: "var(--gold-d)", fontFamily: "var(--corm)", fontSize: 20 }}>{String(r.year)}</div> : null}
+          {cfg.fields.map((f) => (
+            <div className="f" key={f.key}>
+              <label>{f.label}</label>
+              {r[f.key] ? <div style={{ fontSize: 13, color: "var(--mut-d)", marginBottom: 6, whiteSpace: "pre-line" }}>繁體：{String(r[f.key])}</div> : null}
+              {f.area ? (
+                <textarea value={valueOf(r, f.key)} onChange={(e) => edit(r.id, f.key, e.target.value)} />
+              ) : (
+                <input type="text" value={valueOf(r, f.key)} onChange={(e) => edit(r.id, f.key, e.target.value)} />
+              )}
+            </div>
+          ))}
+          <div className="actions"><button className="b" onClick={() => save(r)}>儲存{LANG_NAME[lang]}</button></div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /* ---------- 學員分享（審核） ---------- */
 const STATUS_LABEL: Record<string, string> = { pending: "待審核", published: "已上架", hidden: "已下架" };
 
@@ -611,6 +696,7 @@ export default function AdminPage() {
   const [state, setState] = useState<"loading" | "login" | "noadmin" | "ok">("loading");
   const [email, setEmail] = useState("");
   const [tab, setTab] = useState<TabId>("stories");
+  const [lang, setLang] = useState<Lang>("zh-tw");
   const [toast, setToast] = useState<{ msg: string; err: boolean } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const notify: Notify = useCallback((msg, err = false) => {
@@ -660,12 +746,21 @@ export default function AdminPage() {
               <button key={t.id} className={"tab" + (tab === t.id ? " on" : "")} onClick={() => setTab(t.id)}>{t.label}</button>
             ))}
           </div>
-          {tab === "profile" && <ProfileEditor db={db} notify={notify} />}
+          {TRANS_TABS.includes(tab) && (
+            <div className="tabs" style={{ border: 0, paddingBottom: 0, marginBottom: 14, alignItems: "center" }}>
+              <span style={{ fontSize: 13, color: "var(--mut-d)" }}>編輯語言：</span>
+              {LANGS.map((l) => (
+                <button key={l} className={"tab" + (lang === l ? " on" : "")} onClick={() => setLang(l)}>{LANG_NAME[l]}</button>
+              ))}
+            </div>
+          )}
+          {TRANS_TABS.includes(tab) && lang !== "zh-tw" && <TranslateEditor key={tab + lang} db={db} kind={tab} lang={lang} notify={notify} />}
+          {(!TRANS_TABS.includes(tab) || lang === "zh-tw") && tab === "profile" && <ProfileEditor db={db} notify={notify} />}
           {tab === "video" && <VideoEditor db={db} notify={notify} />}
           {tab === "hero" && <HeroEditor db={db} notify={notify} />}
           {tab === "admins" && <AdminsEditor db={db} me={email} notify={notify} />}
           {tab === "stories" && <StoriesEditor db={db} notify={notify} />}
-          {tab !== "profile" && tab !== "hero" && tab !== "video" && tab !== "stories" && tab !== "admins" && <ListEditor key={tab} db={db} kind={tab} notify={notify} />}
+          {tab !== "profile" && tab !== "hero" && tab !== "video" && tab !== "stories" && tab !== "admins" && lang === "zh-tw" && <ListEditor key={tab} db={db} kind={tab} notify={notify} />}
         </>
       )}
       {toast && (

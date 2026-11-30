@@ -1,0 +1,123 @@
+// 多語系：zh-tw（預設，網址不加前綴）、zh-cn、en
+export const LANGS = ["zh-tw", "zh-cn", "en"] as const;
+export type Lang = (typeof LANGS)[number];
+export const DEFAULT_LANG: Lang = "zh-tw";
+export const LANG_LABEL: Record<Lang, string> = { "zh-tw": "繁", "zh-cn": "简", en: "EN" };
+export const LANG_NAME: Record<Lang, string> = { "zh-tw": "繁體中文", "zh-cn": "简体中文", en: "English" };
+export const HTML_LANG: Record<Lang, string> = { "zh-tw": "zh-Hant", "zh-cn": "zh-Hans", en: "en" };
+export const isLang = (x: string): x is Lang => (LANGS as readonly string[]).includes(x);
+/** 網址前綴：繁中為空字串（維持原本網址），其他語言為 /zh-cn、/en */
+export const prefix = (lang: Lang) => (lang === DEFAULT_LANG ? "" : `/${lang}`);
+export const pathFor = (lang: Lang, path: string) => `${prefix(lang)}${path}` || "/";
+
+export type UIStrings = {
+  metaTitle: string; metaDesc: string; storiesMetaTitle: string; shareMetaTitle: string;
+  homeAria: string; navAria: string; navAbout: string; navCourses: string; navPartners: string; navShare: string;
+  noContent: string; noContentLoginHint: string;
+  videoTitle: string;
+  aboutEn: string; aboutZh: string; aboutH2: string;
+  milestonesEn: string; milestonesZh: string; otherEn: string; otherZh: string;
+  valueEn: string; valueZh: string; coursesEn: string; coursesZh: string; coursesHint: string;
+  partnersEn: string; partnersZh: string; storiesEn: string; storiesZh: string;
+  inviteCompany: string; inviteMeta: string; inviteQuote: string; inviteWho: string;
+  viewAll: string; shareBtn: string; reviewNote: string;
+  // stories page
+  back: string; backHome: string; storiesTitle: string; storiesDesc: string; storiesLoadErr: string;
+  fRegion: string; fIndustry: string; fSize: string; fAll: string; countFmt: string; clear: string; noMatch: string; noStories: string;
+  // share page / form
+  shareTitle: string; shareDesc: string;
+  fCompany: string; fIndustryLbl: string; pleaseSelect: string; industryOtherPh: string; fRegionLbl: string; fSizeLbl: string;
+  fName: string; fEmail: string; fPersonTitle: string; fQuote: string; fQuotePh: string; fLogo: string; fConsent: string;
+  submit: string; submitting: string; doneMsg: string; backToSite: string;
+  errCompany: string; errConsent: string; errNotReady: string; errEmail: string; errLogoType: string; errLogoSize: string; errSubmit: string;
+};
+
+const zhTw: UIStrings = {
+  metaTitle: "吳銘峰博士｜給企業家的管理智慧",
+  metaDesc: "融合東西方管理哲學與現代管理科學，陪伴企業家把經典落實到每一次決策、每一個團隊。",
+  storiesMetaTitle: "學員分享｜吳銘峰博士",
+  shareMetaTitle: "分享我的企業與學習心得｜吳銘峰博士",
+  homeAria: "回到首頁", navAria: "快速導覽", navAbout: "關於", navCourses: "課程", navPartners: "合作", navShare: "分享",
+  noContent: "網站內容尚未建立，請先到後台（/admin）填寫。", noContentLoginHint: "網站內容暫時無法讀取：",
+  videoTitle: "影片介紹",
+  aboutEn: "ABOUT", aboutZh: "關於博士", aboutH2: "帶領企業，先從帶領「人」開始",
+  milestonesEn: "MILESTONES", milestonesZh: "重要成果｜發展歷程", otherEn: "OTHER", otherZh: "其他重要成果",
+  valueEn: "VALUE", valueZh: "給企業家的三個價值", coursesEn: "COURSES", coursesZh: "課程項目", coursesHint: "點選展開",
+  partnersEn: "PARTNERS", partnersZh: "合作機構", storiesEn: "STORIES", storiesZh: "企業分享",
+  inviteCompany: "您的公司名稱", inviteMeta: "產業　·　公司規模",
+  inviteQuote: "您的學習心得會顯示在這裡，讓更多企業家看見博士帶來的改變。", inviteWho: "姓名　·　職稱",
+  viewAll: "查看全部學員分享", shareBtn: "分享我的企業與學習心得", reviewNote: "經審核後刊登。送出即表示同意公開顯示您填寫的內容。",
+  back: "← 返回", backHome: "← 返回首頁", storiesTitle: "企業家的學習見證", storiesDesc: "依地區、產業與企業人數，找到和您最相近的分享。",
+  storiesLoadErr: "內容暫時無法載入，請稍後再試。",
+  fRegion: "地區", fIndustry: "產業", fSize: "人數", fAll: "全部", countFmt: "共 {n} 則分享", clear: "清除篩選",
+  noMatch: "沒有符合條件的分享，請調整篩選條件。", noStories: "目前還沒有分享。",
+  shareTitle: "分享您的企業與學習心得", shareDesc: "填寫後會先交由我們審核，通過才會刊登在網站上。",
+  fCompany: "公司名稱 *", fIndustryLbl: "產業別", pleaseSelect: "請選擇", industryOtherPh: "請說明您的產業",
+  fRegionLbl: "公司所在地區", fSizeLbl: "公司規模", fName: "姓名", fEmail: "Email（僅供審核聯絡，不會公開）", fPersonTitle: "職稱",
+  fQuote: "學習心得", fQuotePh: "學習後，您與公司有什麼改變？", fLogo: "公司 Logo 或照片（JPG / PNG / WebP，2MB 以內）",
+  fConsent: "我同意將以上填寫的內容公開顯示在吳銘峰博士的介紹網站上。 *",
+  submit: "送出分享", submitting: "送出中…", doneMsg: "已收到您的分享，謝謝！審核通過後會刊登在網站上。", backToSite: "回到網站",
+  errCompany: "請填寫公司名稱", errConsent: "請勾選同意公開顯示", errNotReady: "網站尚未完成設定，請稍後再試", errEmail: "Email 格式不正確",
+  errLogoType: "Logo 請上傳 JPG、PNG 或 WebP 圖片", errLogoSize: "Logo 檔案請小於 2MB", errSubmit: "送出失敗，請稍後再試",
+};
+
+const en: UIStrings = {
+  metaTitle: "Dr. Eric Wu | Management Wisdom for Entrepreneurs",
+  metaDesc: "Blending Eastern and Western management philosophy with modern management science, we help entrepreneurs bring the classics into every decision and every team.",
+  storiesMetaTitle: "Student Stories | Dr. Eric Wu",
+  shareMetaTitle: "Share Your Business & Learning Story | Dr. Eric Wu",
+  homeAria: "Back to top", navAria: "Quick navigation", navAbout: "About", navCourses: "Courses", navPartners: "Partners", navShare: "Stories",
+  noContent: "The site content has not been created yet. Please fill it in at /admin.", noContentLoginHint: "Site content is temporarily unavailable: ",
+  videoTitle: "Introduction video",
+  aboutEn: "ABOUT", aboutZh: "About Dr. Wu", aboutH2: "Leading a company starts with leading its people",
+  milestonesEn: "MILESTONES", milestonesZh: "Key Achievements", otherEn: "OTHER", otherZh: "More achievements",
+  valueEn: "VALUE", valueZh: "Three values for entrepreneurs", coursesEn: "COURSES", coursesZh: "Programs", coursesHint: "Tap to expand",
+  partnersEn: "PARTNERS", partnersZh: "Partner institutions", storiesEn: "STORIES", storiesZh: "Entrepreneur stories",
+  inviteCompany: "Your company name", inviteMeta: "Industry  ·  Company size",
+  inviteQuote: "Your learning story will appear here, so more entrepreneurs can see the change Dr. Wu brings.", inviteWho: "Name  ·  Title",
+  viewAll: "View all student stories", shareBtn: "Share my business & learning story", reviewNote: "Published after review. By submitting, you agree to publicly display the information you provide.",
+  back: "← Back", backHome: "← Back to home", storiesTitle: "Entrepreneurs on Their Learning", storiesDesc: "Filter by region, industry and company size to find stories closest to yours.",
+  storiesLoadErr: "Content is temporarily unavailable. Please try again later.",
+  fRegion: "Region", fIndustry: "Industry", fSize: "Size", fAll: "All", countFmt: "{n} stories", clear: "Clear filters",
+  noMatch: "No stories match your filters. Please adjust them.", noStories: "No stories yet.",
+  shareTitle: "Share Your Business & Learning Story", shareDesc: "Your submission will be reviewed before it is published on the site.",
+  fCompany: "Company name *", fIndustryLbl: "Industry", pleaseSelect: "Please select", industryOtherPh: "Please describe your industry",
+  fRegionLbl: "Country / region", fSizeLbl: "Company size", fName: "Name", fEmail: "Email (for review contact only, never shown publicly)", fPersonTitle: "Job title",
+  fQuote: "Your learning story", fQuotePh: "What has changed for you and your company since learning?", fLogo: "Company logo or photo (JPG / PNG / WebP, under 2MB)",
+  fConsent: "I agree to publicly display the information above on Dr. Wu's introduction website. *",
+  submit: "Submit", submitting: "Submitting…", doneMsg: "Thank you! Your story has been received and will be published after review.", backToSite: "Back to the site",
+  errCompany: "Please enter your company name", errConsent: "Please agree to public display", errNotReady: "The site is not fully set up yet. Please try again later.", errEmail: "Invalid email format",
+  errLogoType: "Please upload a JPG, PNG or WebP image", errLogoSize: "Logo must be under 2MB", errSubmit: "Submission failed. Please try again later.",
+};
+
+export const UI_BASE: Record<"zh-tw" | "en", UIStrings> = { "zh-tw": zhTw, en };
+
+/** 下拉選單的顯示名稱；資料庫存的仍是繁中值（也是篩選用的值） */
+export const INDUSTRY_EN: Record<string, string> = {
+  "科技 / 資訊與軟體服務": "Technology / IT & Software",
+  "電子 / 半導體與硬體製造": "Electronics / Semiconductors & Hardware",
+  "傳統製造與工業生產": "Manufacturing & Industrial Production",
+  "批發、零售與電子商務": "Wholesale, Retail & E-commerce",
+  "金融、保險與會計法律": "Finance, Insurance, Accounting & Legal",
+  "不動產、建築與營造工程": "Real Estate, Architecture & Construction",
+  "醫療保健與生技製藥": "Healthcare, Biotech & Pharmaceuticals",
+  "餐飲、食品與旅宿觀光": "Food & Beverage, Hospitality & Tourism",
+  "運輸、物流與倉儲配送": "Transportation, Logistics & Warehousing",
+  "廣告、行銷與媒體傳播": "Advertising, Marketing & Media",
+  "顧問、人力資源與商業服務": "Consulting, HR & Business Services",
+  "教育、學術與研究機構": "Education, Academia & Research",
+  "藝術、娛樂與運動休閒": "Arts, Entertainment & Sports",
+  "能源、環保與公用事業": "Energy, Environment & Utilities",
+  "農林漁牧與原物料開採": "Agriculture, Forestry, Fishing & Mining",
+  "政府機關與非營利組織": "Government & Non-profit",
+  "其他": "Other",
+};
+export const REGION_EN: Record<string, string> = {
+  "台灣": "Taiwan", "新加坡": "Singapore", "馬來西亞": "Malaysia", "中國大陸": "Mainland China", "香港": "Hong Kong", "澳門": "Macau",
+  "日本": "Japan", "韓國": "South Korea", "泰國": "Thailand", "越南": "Vietnam", "印尼": "Indonesia", "菲律賓": "Philippines",
+  "美國": "United States", "加拿大": "Canada", "英國": "United Kingdom", "澳洲": "Australia", "其他國家": "Other countries",
+};
+export const SIZE_EN: Record<string, string> = {
+  "1-10人": "1–10 employees", "11-50人": "11–50 employees", "51-100人": "51–100 employees",
+  "101-500人": "101–500 employees", "501-1000人": "501–1,000 employees", "1000人以上": "1,000+ employees",
+};

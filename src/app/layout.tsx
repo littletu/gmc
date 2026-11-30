@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
   title: "吳銘峰博士｜給企業家的管理智慧",
   description: "融合東西方管理哲學與現代管理科學，陪伴企業家把經典落實到每一次決策、每一個團隊。",
 };

@@ -1,7 +1,7 @@
-import type { Story } from "@/lib/types";
+import type { DisplayStory } from "@/lib/types";
 
-export default function StoryCard({ s }: { s: Story }) {
-  const meta = [s.region, s.industry, s.size].filter(Boolean).join("　·　");
+export default function StoryCard({ s }: { s: DisplayStory }) {
+  const meta = [s.region_l, s.industry_l, s.size_l].filter(Boolean).join("　·　");
   const who = [s.person_name, s.person_title].filter(Boolean).join("　·　");
   return (
     <div className="card">

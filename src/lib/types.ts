@@ -1,5 +1,7 @@
+export type I18n = Record<string, Record<string, string>>;
 export type Profile = {
   id: number;
+  i18n?: I18n | null;
   name: string;
   name_suffix: string;
   eyebrow_en: string;
@@ -16,11 +18,11 @@ export type Profile = {
   share_desc: string;
   footer: string;
 };
-export type Stat = { id: number; value: string; suffix: string; label: string; sort: number };
-export type Milestone = { id: number; year: string; title: string; description: string; sort: number };
-export type ValueItem = { id: number; title: string; description: string; sort: number };
-export type Course = { id: number; title: string; description: string; sort: number };
-export type Partner = { id: number; name: string; sort: number };
+export type Stat = { i18n?: I18n | null; id: number; value: string; suffix: string; label: string; sort: number };
+export type Milestone = { i18n?: I18n | null; id: number; year: string; title: string; description: string; sort: number };
+export type ValueItem = { i18n?: I18n | null; id: number; title: string; description: string; sort: number };
+export type Course = { i18n?: I18n | null; id: number; title: string; description: string; sort: number };
+export type Partner = { i18n?: I18n | null; id: number; name: string; sort: number };
 export type Story = {
   id: number;
   company: string;
@@ -75,3 +77,5 @@ export function safeVideoUrl(u: string | null | undefined): string | null {
     return null;
   }
 }
+
+export type DisplayStory = Story & { region_l: string; industry_l: string; size_l: string };
