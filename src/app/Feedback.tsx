@@ -4,7 +4,7 @@ import { getBrowserClient, hasSupabase } from "@/lib/supabase";
 import { track } from "@/lib/track";
 import type { UIStrings } from "@/lib/i18n";
 
-export type FeedbackT = Pick<UIStrings, "fbOpen" | "fbTitle" | "fbDesc" | "fbKind" | "fbSuggest" | "fbBug" | "fbMsg" | "fbMsgPh" | "fbEmail" | "fbSend" | "fbCancel" | "fbOk" | "fbOkBody" | "fbClose" | "fbErr" | "fbEmpty">;
+export type FeedbackT = Pick<UIStrings, "fbOpen" | "fbTitle" | "fbDesc" | "fbKind" | "fbSuggest" | "fbBug" | "fbMsg" | "fbMsgPh" | "fbName" | "fbEmail" | "fbSend" | "fbCancel" | "fbOk" | "fbOkBody" | "fbClose" | "fbErr" | "fbEmpty">;
 
 const KEY = "fb-last";
 
@@ -46,6 +46,7 @@ export default function Feedback({ t, lang }: { t: FeedbackT; lang: string }) {
       const { error: err } = await db.from("feedback").insert({
         kind,
         message: message.slice(0, 2000),
+        name: String(f.get("name") || "").trim().slice(0, 80),
         email: String(f.get("email") || "").trim().slice(0, 200),
         page: (location.pathname + location.search).slice(0, 300),
         lang,
@@ -92,6 +93,8 @@ export default function Feedback({ t, lang }: { t: FeedbackT; lang: string }) {
                 </div>
                 <label htmlFor="fb-msg">{t.fbMsg}</label>
                 <textarea id="fb-msg" ref={first} name="message" maxLength={2000} rows={5} placeholder={t.fbMsgPh} />
+                <label htmlFor="fb-name">{t.fbName}</label>
+                <input id="fb-name" name="name" type="text" autoComplete="name" maxLength={80} />
                 <label htmlFor="fb-email">{t.fbEmail}</label>
                 <input id="fb-email" name="email" type="email" inputMode="email" autoCapitalize="none" maxLength={200} />
                 <input name="website_url" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />

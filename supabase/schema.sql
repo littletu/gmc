@@ -282,3 +282,5 @@ create policy feedback_submit on feedback for insert to anon, authenticated
 drop policy if exists feedback_admin on feedback;
 create policy feedback_admin on feedback for all
   using (is_admin()) with check (is_admin());
+
+alter table feedback add column if not exists name text not null default '';

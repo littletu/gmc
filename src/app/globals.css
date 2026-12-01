@@ -270,7 +270,7 @@ section[id] { scroll-margin-top: 0; }
 .fb-t { font-family: var(--serif); font-size: 20px; letter-spacing: 0.06em; margin-bottom: 6px; }
 .fb-d { margin: 0 0 16px; font-size: 15px; line-height: 1.7; color: rgba(237,232,220,0.72); }
 .fb-sheet label { display: block; margin: 14px 0 6px; font-size: 14px; color: rgba(237,232,220,0.8); }
-.fb-sheet textarea, .fb-sheet input[type="email"] { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: #ede8dc; background: #0c0c0c; border: 1px solid rgba(237,232,220,0.25); border-radius: 0; padding: 12px; }
+.fb-sheet textarea, .fb-sheet input[type="email"], .fb-sheet input[type="text"] { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: #ede8dc; background: #0c0c0c; border: 1px solid rgba(237,232,220,0.25); border-radius: 0; padding: 12px; }
 .fb-sheet textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
 .fb-kinds { display: flex; gap: 8px; }
 .fb-kinds button { flex: 1; min-height: 46px; font: inherit; font-size: 16px; color: rgba(237,232,220,0.8); background: transparent; border: 1px solid rgba(237,232,220,0.25); cursor: pointer; }

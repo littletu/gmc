@@ -16,7 +16,7 @@ export default async function LangLayout({ children, params }: { children: React
   return (
     <div lang={HTML_LANG[lang]}>
       {children}
-      <Feedback lang={lang} t={{ fbOpen: t.fbOpen, fbTitle: t.fbTitle, fbDesc: t.fbDesc, fbKind: t.fbKind, fbSuggest: t.fbSuggest, fbBug: t.fbBug, fbMsg: t.fbMsg, fbMsgPh: t.fbMsgPh, fbEmail: t.fbEmail, fbSend: t.fbSend, fbCancel: t.fbCancel, fbOk: t.fbOk, fbOkBody: t.fbOkBody, fbClose: t.fbClose, fbErr: t.fbErr, fbEmpty: t.fbEmpty }} />
+      <Feedback lang={lang} t={{ fbOpen: t.fbOpen, fbTitle: t.fbTitle, fbDesc: t.fbDesc, fbKind: t.fbKind, fbSuggest: t.fbSuggest, fbBug: t.fbBug, fbMsg: t.fbMsg, fbMsgPh: t.fbMsgPh, fbName: t.fbName, fbEmail: t.fbEmail, fbSend: t.fbSend, fbCancel: t.fbCancel, fbOk: t.fbOk, fbOkBody: t.fbOkBody, fbClose: t.fbClose, fbErr: t.fbErr, fbEmpty: t.fbEmpty }} />
       <InstallPrompt t={{ installTitle: t.installTitle, installBody: t.installBody, installBtn: t.installBtn, installLater: t.installLater, installIos: t.installIos }} />
     </div>
   );

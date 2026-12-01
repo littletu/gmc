@@ -344,6 +344,7 @@ function FeedbackEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) 
             </div>
             <div style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", fontSize: 16, lineHeight: 1.7 }}>{String(r.message ?? "")}</div>
             <div style={{ fontSize: 13, color: "var(--mut-d)", lineHeight: 1.7, wordBreak: "break-all" }}>
+              {r.name ? <div>姓名：{String(r.name)}</div> : null}
               {r.email ? <div>Email：<a href={`mailto:${String(r.email)}`}>{String(r.email)}</a></div> : null}
               <div>頁面：{String(r.page || "-")}　語言：{String(r.lang || "-")}　螢幕：{String(r.viewport || "-")}</div>
               <div>裝置：{String(r.user_agent || "-")}</div>

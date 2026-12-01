@@ -30,7 +30,7 @@ export type UIStrings = {
   fName: string; fWebsite: string; fWebsitePh: string; fEmail: string; fPersonTitle: string; fQuote: string; fQuotePh: string; fLogo: string; fConsent: string;
   submit: string; submitting: string; doneMsg: string; backToSite: string;
   installTitle: string; installBody: string; installBtn: string; installLater: string; installIos: string;
-  fbOpen: string; fbTitle: string; fbDesc: string; fbKind: string; fbSuggest: string; fbBug: string; fbMsg: string; fbMsgPh: string; fbEmail: string; fbSend: string; fbCancel: string; fbOk: string; fbOkBody: string; fbClose: string; fbErr: string; fbEmpty: string;
+  fbOpen: string; fbTitle: string; fbDesc: string; fbKind: string; fbSuggest: string; fbBug: string; fbMsg: string; fbMsgPh: string; fbName: string; fbEmail: string; fbSend: string; fbCancel: string; fbOk: string; fbOkBody: string; fbClose: string; fbErr: string; fbEmpty: string;
   errCompany: string; errConsent: string; errNotReady: string; errEmail: string; errLogoType: string; errLogoSize: string; errSubmit: string;
 };
 
@@ -63,7 +63,7 @@ const zhTw: UIStrings = {
   installBtn: "加入主畫面", installLater: "稍後再說",
   fbOpen: "意見回饋", fbTitle: "意見回饋", fbDesc: "有任何建議，或遇到錯誤、顯示不正常的地方，請告訴我們。",
   fbKind: "類型", fbSuggest: "建議", fbBug: "回報問題", fbMsg: "內容", fbMsgPh: "請描述您的建議，或遇到的問題（例如：在哪一頁、做了什麼、看到什麼）",
-  fbEmail: "Email（選填，需要回覆時才會聯絡，不會公開）", fbSend: "送出", fbCancel: "取消", fbOk: "已收到，謝謝您！", fbOkBody: "我們會參考您的意見持續改進。", fbClose: "關閉",
+  fbName: "姓名（選填）", fbEmail: "Email（選填，需要回覆時才會聯絡，不會公開）", fbSend: "送出", fbCancel: "取消", fbOk: "已收到，謝謝您！", fbOkBody: "我們會參考您的意見持續改進。", fbClose: "關閉",
   fbErr: "送出失敗，請稍後再試", fbEmpty: "請先填寫內容",
   installIos: "點瀏覽器下方的「分享」圖示（方框加向上箭頭），再選「加入主畫面」，主畫面就會出現 Dr.Wu 圖示。",
   errCompany: "請填寫公司名稱", errConsent: "請勾選同意公開顯示", errNotReady: "網站尚未完成設定，請稍後再試", errEmail: "Email 格式不正確",
@@ -99,7 +99,7 @@ const en: UIStrings = {
   installBtn: "Add to home screen", installLater: "Maybe later",
   fbOpen: "Feedback", fbTitle: "Feedback", fbDesc: "Tell us your suggestions, or any error or display problem you ran into.",
   fbKind: "Type", fbSuggest: "Suggestion", fbBug: "Report a problem", fbMsg: "Message", fbMsgPh: "Describe your suggestion or the problem (which page, what you did, what you saw)",
-  fbEmail: "Email (optional — only used if we need to reply, never shown publicly)", fbSend: "Send", fbCancel: "Cancel", fbOk: "Received — thank you!", fbOkBody: "We'll use your feedback to keep improving.", fbClose: "Close",
+  fbName: "Name (optional)", fbEmail: "Email (optional — only used if we need to reply, never shown publicly)", fbSend: "Send", fbCancel: "Cancel", fbOk: "Received — thank you!", fbOkBody: "We'll use your feedback to keep improving.", fbClose: "Close",
   fbErr: "Could not send. Please try again later.", fbEmpty: "Please write something first",
   installIos: "Tap the Share icon (a square with an up arrow) in your browser, then choose \"Add to Home Screen\" to get the Dr.Wu icon.",
   errCompany: "Please enter your company name", errConsent: "Please agree to public display", errNotReady: "The site is not fully set up yet. Please try again later.", errEmail: "Invalid email format",
