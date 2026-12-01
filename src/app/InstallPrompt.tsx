@@ -18,6 +18,8 @@ export default function InstallPrompt({ t }: { t: Strings }) {
       const nav = navigator as Navigator & { standalone?: boolean };
       if (window.matchMedia("(display-mode: standalone)").matches || nav.standalone) return; // 已經從主畫面開啟
       if (!window.matchMedia("(max-width: 820px)").matches) return; // 只在手機尺寸提示
+      const force = new URLSearchParams(location.search).get("install") === "1"; // 測試用：網址加 ?install=1 會略過「稍後再說」的冷卻
+      if (force) localStorage.removeItem(KEY);
       const last = Number(localStorage.getItem(KEY) || 0);
       if (last === -1 || (last && Date.now() - last < COOLDOWN)) return;
     } catch {
