@@ -18,6 +18,7 @@ const TABS = [
   { id: "courses", label: "課程" },
   { id: "partners", label: "合作機構" },
   { id: "stories", label: "學員分享" },
+  { id: "feedback", label: "意見回饋" },
   { id: "admins", label: "管理員" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
@@ -289,6 +290,71 @@ function AdminsEditor({ db, me, notify }: { db: SupabaseClient; me: string; noti
           <button className="b danger" onClick={() => remove(String(r.email))}>移除</button>
         </div>
       ))}
+    </div>
+  );
+}
+
+
+/* ---------- 意見回饋 ---------- */
+function FeedbackEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
+  const ask = useAsk();
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [filter, setFilter] = useState<"new" | "done" | "all">("new");
+  const load = useCallback(async () => {
+    const { data, error } = await db.from("feedback").select("*").order("created_at", { ascending: false }).limit(500);
+    if (error) notify(error.message + "（請先執行 migration-feedback.sql）", true);
+    setRows((data as Row[]) ?? []);
+  }, [db, notify]);
+  useEffect(() => { load(); }, [load]);
+  if (!rows) return <p>載入中…</p>;
+  const shown = rows.filter((r) => filter === "all" || r.status === filter);
+  const newCount = rows.filter((r) => r.status === "new").length;
+
+  async function setStatus(id: number, status: "new" | "done") {
+    const { data, error } = await db.from("feedback").update({ status }).eq("id", id).select("id");
+    if (error) return notify(error.message, true);
+    if (!data || data.length === 0) return notify("沒有更新到任何資料，請確認管理員權限", true);
+    notify(status === "done" ? "已標示為處理完成" : "已標示為未處理");
+    load();
+  }
+  async function remove(id: number) {
+    if (!(await ask("確定要刪除這則意見嗎？", { danger: true, ok: "刪除" }))) return;
+    const { data, error } = await db.from("feedback").delete().eq("id", id).select("id");
+    if (error) return notify(error.message, true);
+    if (!data || data.length === 0) return notify("沒有刪除到任何資料，請確認管理員權限", true);
+    notify("已刪除");
+    load();
+  }
+  return (
+    <div>
+      <div className="tabs" style={{ marginBottom: 12 }}>
+        {([["new", `未處理（${newCount}）`], ["done", "已處理"], ["all", "全部"]] as const).map(([k, l]) => (
+          <button key={k} className={"tab" + (filter === k ? " on" : "")} onClick={() => setFilter(k)}>{l}</button>
+        ))}
+      </div>
+      {shown.length === 0 && <p style={{ color: "var(--mut-d)" }}>目前沒有資料。</p>}
+      {shown.map((r) => {
+        const id = Number(r.id);
+        return (
+          <div className="row" key={id}>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", fontSize: 13, color: "var(--mut-d)" }}>
+              <span className="badge">{r.kind === "bug" ? "回報問題" : "建議"}</span>
+              {r.status === "done" && <span className="badge">已處理</span>}
+              <span>{new Date(String(r.created_at)).toLocaleString("zh-TW", { hour12: false })}</span>
+            </div>
+            <div style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", fontSize: 16, lineHeight: 1.7 }}>{String(r.message ?? "")}</div>
+            <div style={{ fontSize: 13, color: "var(--mut-d)", lineHeight: 1.7, wordBreak: "break-all" }}>
+              {r.email ? <div>Email：<a href={`mailto:${String(r.email)}`}>{String(r.email)}</a></div> : null}
+              <div>頁面：{String(r.page || "-")}　語言：{String(r.lang || "-")}　螢幕：{String(r.viewport || "-")}</div>
+              <div>裝置：{String(r.user_agent || "-")}</div>
+            </div>
+            <div className="actions">
+              {r.status === "new" ? <button className="b" onClick={() => setStatus(id, "done")}>標示為已處理</button> : <button className="b ghost" onClick={() => setStatus(id, "new")}>改回未處理</button>}
+              <button className="b danger" onClick={() => remove(id)}>刪除</button>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -827,6 +893,7 @@ export default function AdminPage() {
           {tab === "video" && <VideoEditor db={db} notify={notify} />}
           {tab === "hero" && <HeroEditor db={db} notify={notify} />}
           {tab === "admins" && <AdminsEditor db={db} me={email} notify={notify} />}
+          {tab === "feedback" && <FeedbackEditor db={db} notify={notify} />}
           {tab === "stories" && <StoriesEditor db={db} notify={notify} />}
           {tab !== "profile" && tab !== "hero" && tab !== "video" && tab !== "stories" && tab !== "admins" && lang === "zh-tw" && <ListEditor key={tab} db={db} kind={tab} notify={notify} />}
         </>

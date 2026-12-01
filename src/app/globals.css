@@ -262,3 +262,24 @@ section[id] { scroll-margin-top: 0; }
 
 .card .co a { color: inherit; text-decoration: none; }
 .card .co a .globe { color: var(--gold-d); margin-left: 8px; vertical-align: -4px; }
+
+/* 意見回饋：浮動按鈕與面板 */
+.fb-fab { position: fixed; right: 14px; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 40; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #c9ad73; background: rgba(12,12,12,0.88); border: 1px solid rgba(201,173,115,0.7); border-radius: 50%; box-shadow: 0 4px 16px rgba(0,0,0,0.4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); cursor: pointer; padding: 0; }
+.fb-bg { position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,0.6); display: flex; align-items: flex-end; justify-content: center; }
+.fb-sheet { width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; background: #161616; color: #ede8dc; border-top: 1px solid rgba(201,173,115,0.6); padding: 22px 22px calc(22px + env(safe-area-inset-bottom)); }
+.fb-t { font-family: var(--serif); font-size: 20px; letter-spacing: 0.06em; margin-bottom: 6px; }
+.fb-d { margin: 0 0 16px; font-size: 15px; line-height: 1.7; color: rgba(237,232,220,0.72); }
+.fb-sheet label { display: block; margin: 14px 0 6px; font-size: 14px; color: rgba(237,232,220,0.8); }
+.fb-sheet textarea, .fb-sheet input[type="email"] { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: #ede8dc; background: #0c0c0c; border: 1px solid rgba(237,232,220,0.25); border-radius: 0; padding: 12px; }
+.fb-sheet textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+.fb-kinds { display: flex; gap: 8px; }
+.fb-kinds button { flex: 1; min-height: 46px; font: inherit; font-size: 16px; color: rgba(237,232,220,0.8); background: transparent; border: 1px solid rgba(237,232,220,0.25); cursor: pointer; }
+.fb-kinds button.on { color: #c9ad73; border-color: #c9ad73; }
+.fb-err { margin-top: 12px; font-size: 14px; color: #e58b7b; }
+.fb-actions { display: flex; gap: 10px; margin-top: 18px; justify-content: flex-end; }
+.fb-btn { min-height: 48px; padding: 0 24px; font: inherit; font-size: 16px; color: #0c0c0c; background: #c9ad73; border: 1px solid #c9ad73; cursor: pointer; }
+.fb-btn.ghost { color: #ede8dc; background: transparent; border-color: rgba(237,232,220,0.35); }
+.fb-btn:disabled { opacity: 0.6; }
+.fb-done { padding: 12px 0 4px; text-align: center; }
+.fb-done p { margin: 8px 0 20px; color: rgba(237,232,220,0.72); font-size: 15px; }
+@media (min-width: 560px) { .fb-bg { align-items: center; } .fb-sheet { border: 1px solid rgba(201,173,115,0.6); } }
