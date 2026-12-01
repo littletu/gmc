@@ -895,7 +895,7 @@ export default function AdminPage() {
           {tab === "admins" && <AdminsEditor db={db} me={email} notify={notify} />}
           {tab === "feedback" && <FeedbackEditor db={db} notify={notify} />}
           {tab === "stories" && <StoriesEditor db={db} notify={notify} />}
-          {tab !== "profile" && tab !== "hero" && tab !== "video" && tab !== "stories" && tab !== "admins" && lang === "zh-tw" && <ListEditor key={tab} db={db} kind={tab} notify={notify} />}
+          {tab !== "profile" && tab !== "hero" && tab !== "video" && tab !== "stories" && tab !== "admins" && tab !== "feedback" && lang === "zh-tw" && <ListEditor key={tab} db={db} kind={tab} notify={notify} />}
         </>
       )}
       {dlg && (
