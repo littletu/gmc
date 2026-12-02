@@ -29,7 +29,7 @@ export type UIStrings = {
   fCompany: string; fIndustryLbl: string; pleaseSelect: string; industryOtherPh: string; fRegionLbl: string; fSizeLbl: string;
   fName: string; fWebsite: string; fWebsitePh: string; fEmail: string; fPersonTitle: string; fQuote: string; fQuotePh: string; fLogo: string; fConsent: string;
   submit: string; submitting: string; doneMsg: string; backToSite: string;
-  installTitle: string; installBody: string; installBtn: string; installLater: string; installIos: string;
+  installTitle: string; installBody: string; installBtn: string; installLater: string; installIos: string; installShort: string; installQuick: string;
   fbOpen: string; fbTitle: string; fbDesc: string; fbKind: string; fbSuggest: string; fbBug: string; fbMsg: string; fbMsgPh: string; fbName: string; fbEmail: string; fbSend: string; fbCancel: string; fbOk: string; fbOkBody: string; fbClose: string; fbErr: string; fbEmpty: string;
   errCompany: string; errConsent: string; errNotReady: string; errEmail: string; errLogoType: string; errLogoSize: string; errSubmit: string;
 };
@@ -60,7 +60,7 @@ const zhTw: UIStrings = {
   fConsent: "我同意將以上填寫的內容公開顯示在吳銘峰博士的介紹網站上。 *",
   submit: "送出分享", submitting: "送出中…", doneMsg: "已收到您的分享，謝謝！審核通過後會刊登在網站上。", backToSite: "回到網站",
   installTitle: "把 Dr.Wu 加入手機主畫面", installBody: "加入後，主畫面就會出現 Dr.Wu 圖示，一點就能打開，像 App 一樣方便。",
-  installBtn: "加入主畫面", installLater: "稍後再說",
+  installBtn: "加入主畫面", installLater: "稍後再說", installShort: "Dr.Wu 加入手機主畫面", installQuick: "快速安裝",
   fbOpen: "意見回饋", fbTitle: "意見回饋", fbDesc: "有任何建議，或遇到錯誤、顯示不正常的地方，請告訴我們。",
   fbKind: "類型", fbSuggest: "建議", fbBug: "回報問題", fbMsg: "內容", fbMsgPh: "請描述您的建議，或遇到的問題（例如：在哪一頁、做了什麼、看到什麼）",
   fbName: "姓名（選填）", fbEmail: "Email（選填，需要回覆時才會聯絡，不會公開）", fbSend: "送出", fbCancel: "取消", fbOk: "已收到，謝謝您！", fbOkBody: "我們會參考您的意見持續改進。", fbClose: "關閉",
@@ -96,7 +96,7 @@ const en: UIStrings = {
   fConsent: "I agree to publicly display the information above on Dr. Wu's introduction website. *",
   submit: "Submit", submitting: "Submitting…", doneMsg: "Thank you! Your story has been received and will be published after review.", backToSite: "Back to the site",
   installTitle: "Add Dr.Wu to your home screen", installBody: "Once added, the Dr.Wu icon appears on your home screen — one tap to open, just like an app.",
-  installBtn: "Add to home screen", installLater: "Maybe later",
+  installBtn: "Add to home screen", installLater: "Maybe later", installShort: "Add Dr.Wu to your home screen", installQuick: "Install",
   fbOpen: "Feedback", fbTitle: "Feedback", fbDesc: "Tell us your suggestions, or any error or display problem you ran into.",
   fbKind: "Type", fbSuggest: "Suggestion", fbBug: "Report a problem", fbMsg: "Message", fbMsgPh: "Describe your suggestion or the problem (which page, what you did, what you saw)",
   fbName: "Name (optional)", fbEmail: "Email (optional — only used if we need to reply, never shown publicly)", fbSend: "Send", fbCancel: "Cancel", fbOk: "Received — thank you!", fbOkBody: "We'll use your feedback to keep improving.", fbClose: "Close",

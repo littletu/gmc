@@ -215,13 +215,14 @@ section[id] { scroll-margin-top: 0; }
 .nav.en a { font-size: 16px; letter-spacing: 0.02em; text-indent: 0.02em; }
 
 /* add to home screen prompt */
-.a2hs { position: fixed; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); max-width: 456px; margin: 0 auto; z-index: 60; display: flex; gap: 14px; align-items: flex-start; padding: 16px; background: #fbf8f1; color: #1a1a18; border: 1px solid #b8964f; border-top: 3px solid #b8964f; box-shadow: 0 12px 40px rgba(0,0,0,0.6); animation: a2hs-in .35s ease-out; line-height: 1.5; }
-.a2hs img { flex: none; border-radius: 12px; }
-.a2hs-t { font-family: var(--serif); font-weight: 600; font-size: 16px; }
-.a2hs-d { margin-top: 4px; font-size: 14px; color: #4a463e; }
-.a2hs-actions { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
-.a2hs-actions button { min-height: 44px; padding: 0 16px; font-size: 15px; background: transparent; color: #1a1a18; border: 1px solid rgba(26,26,24,0.35); }
-.a2hs-actions button.go { background: #1a1a18; color: #fbf8f1; border-color: #1a1a18; font-weight: 500; }
+.a2hs { position: fixed; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); max-width: 456px; margin: 0 auto; z-index: 60; padding: 10px 10px 10px 12px; background: #fbf8f1; color: #1a1a18; border: 1px solid #b8964f; border-top: 3px solid #b8964f; box-shadow: 0 12px 40px rgba(0,0,0,0.6); animation: a2hs-in .35s ease-out; line-height: 1.5; }
+.a2hs-row { display: flex; align-items: center; gap: 10px; }
+.a2hs img { flex: none; border-radius: 9px; }
+.a2hs-t { flex: 1; min-width: 0; font-family: var(--serif); font-weight: 600; font-size: 15px; }
+.a2hs-d { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(26,26,24,0.15); font-size: 14px; color: #4a463e; }
+.a2hs button { flex: none; min-height: 44px; font: inherit; cursor: pointer; }
+.a2hs button.go { padding: 0 18px; font-size: 16px; font-weight: 500; background: #1a1a18; color: #fbf8f1; border: 1px solid #1a1a18; }
+.a2hs button.x { width: 44px; font-size: 26px; line-height: 1; background: transparent; color: #4a463e; border: 0; }
 @keyframes a2hs-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
 /* admin confirm dialog */

@@ -2,7 +2,7 @@
 import { track } from "@/lib/track";
 import { useEffect, useRef, useState } from "react";
 
-type Strings = { installTitle: string; installBody: string; installBtn: string; installLater: string; installIos: string };
+type Strings = { installTitle: string; installBody: string; installBtn: string; installLater: string; installIos: string; installShort: string; installQuick: string };
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 
 const KEY = "a2hs-v1"; // 記錄「已安裝」或「稍後再說」的時間
@@ -11,6 +11,7 @@ const COOLDOWN = 30 * 24 * 3600 * 1000; // 稍後再說：30 天後才會再提�
 export default function InstallPrompt({ t }: { t: Strings }) {
   const [mode, setMode] = useState<"" | "android" | "ios">("");
   const [show, setShow] = useState(false);
+  const [steps, setSteps] = useState(false);
   const deferred = useRef<BIPEvent | null>(null);
 
   useEffect(() => {
@@ -33,7 +34,7 @@ export default function InstallPrompt({ t }: { t: Strings }) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const reveal = (m: "android" | "ios") => {
       clearTimeout(timer);
-      timer = setTimeout(() => { setMode(m); setShow(true); }, 3500); // 讓訪客先看到首頁再提示
+      timer = setTimeout(() => { setMode(m); setShow(true); }, 1500); // 讓訪客先看到首頁再提示
     };
     const onBip = (e: Event) => {
       e.preventDefault();
@@ -63,7 +64,7 @@ export default function InstallPrompt({ t }: { t: Strings }) {
   }
   async function install() {
     const ev = deferred.current;
-    if (!ev) return later();
+    if (!ev) return setSteps(true); // 拿不到系統安裝視窗時，改顯示手動步驟
     await ev.prompt();
     const { outcome } = await ev.userChoice;
     track("pwa_prompt", { outcome });
@@ -71,19 +72,22 @@ export default function InstallPrompt({ t }: { t: Strings }) {
     deferred.current = null;
     setShow(false);
   }
+  function quick() {
+    track("pwa_quick_click", { mode });
+    if (mode === "android") return install();
+    setSteps((v) => !v); // iOS：蘋果不允許網頁直接安裝，點一下展開兩步驟說明
+  }
 
   return (
-    <div className="a2hs" role="dialog" aria-label={t.installTitle}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/icons/icon-192.png" alt="" width={52} height={52} />
-      <div className="a2hs-body">
-        <div className="a2hs-t">{t.installTitle}</div>
-        <div className="a2hs-d">{mode === "ios" ? t.installIos : t.installBody}</div>
-        <div className="a2hs-actions">
-          {mode === "android" && <button className="go" onClick={install}>{t.installBtn}</button>}
-          <button onClick={later}>{t.installLater}</button>
-        </div>
+    <div className="a2hs" role="dialog" aria-label={t.installShort}>
+      <div className="a2hs-row">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icons/icon-192.png" alt="" width={40} height={40} />
+        <div className="a2hs-t">{t.installShort}</div>
+        <button className="go" onClick={quick}>{t.installQuick}</button>
+        <button className="x" onClick={later} aria-label={t.installLater}>×</button>
       </div>
+      {steps && <div className="a2hs-d">{t.installIos}</div>}
     </div>
   );
 }
