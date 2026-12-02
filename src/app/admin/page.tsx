@@ -743,7 +743,7 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
       <div className="tabs" style={{ border: 0, paddingBottom: 0 }}>
         {["all", "pending", "published", "hidden", "home"].map((s) => (
           <button key={s} className={"tab" + (filter === s ? " on" : "")} onClick={() => setFilter(s)}>
-            {s === "all" ? "全部" : s === "home" ? "在主頁分享" : STATUS_LABEL[s]}（{matched.filter((r) => matchFilter(r, s)).length}）
+            {s === "all" ? "全部" : s === "home" ? "主頁顯示" : STATUS_LABEL[s]}（{matched.filter((r) => matchFilter(r, s)).length}）
           </button>
         ))}
       </div>
