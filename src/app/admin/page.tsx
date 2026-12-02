@@ -723,7 +723,9 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
   }
   const needle = kw.trim().toLowerCase();
   const matched = needle ? rows.filter((r) => (names[String(r.id)] ?? `${r.company ?? ""}\n${r.person_name ?? ""}`).toLowerCase().includes(needle)) : rows;
-  const shown = matched.filter((r) => filter === "all" || r.status === filter);
+  const onHome = (r: Row) => !!r.show_home && r.status === "published"; // 實際會出現在首頁的
+  const matchFilter = (r: Row, s: string) => s === "all" || (s === "home" ? onHome(r) : r.status === s);
+  const shown = matched.filter((r) => matchFilter(r, filter));
   return (
     <div>
       <div className="searchbox">
@@ -739,9 +741,9 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
         {kw && <button type="button" aria-label="清除搜尋" onClick={() => setKw("")}>✕</button>}
       </div>
       <div className="tabs" style={{ border: 0, paddingBottom: 0 }}>
-        {["all", "pending", "published", "hidden"].map((s) => (
+        {["all", "pending", "published", "hidden", "home"].map((s) => (
           <button key={s} className={"tab" + (filter === s ? " on" : "")} onClick={() => setFilter(s)}>
-            {s === "all" ? "全部" : STATUS_LABEL[s]}（{s === "all" ? matched.length : matched.filter((r) => r.status === s).length}）
+            {s === "all" ? "全部" : s === "home" ? "在主頁分享" : STATUS_LABEL[s]}（{matched.filter((r) => matchFilter(r, s)).length}）
           </button>
         ))}
       </div>
