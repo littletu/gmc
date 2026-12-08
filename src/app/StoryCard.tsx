@@ -1,9 +1,16 @@
+"use client";
+import { useState } from "react";
 import { safeWebUrl, type DisplayStory } from "@/lib/types";
 
+const plain = (h: string) => h.replace(/<[^>]+>/g, "").length;
+
 export default function StoryCard({ s }: { s: DisplayStory }) {
+  const [open, setOpen] = useState(false);
   const meta = [s.region_l, s.industry_l, s.size_l].filter(Boolean).join("　·　");
   const url = safeWebUrl(s.website);
   const who = [s.person_name, s.person_title].filter(Boolean).join("　·　");
+  const hasStory = !!(s.before_html || s.after_html);
+  const canExpand = !!s.insight_html || plain(s.before_html) > 90 || plain(s.after_html) > 90;
   return (
     <div className="card">
       <div className="head">
@@ -32,6 +39,38 @@ export default function StoryCard({ s }: { s: DisplayStory }) {
           <i>“</i>
           <span className="q-body" dangerouslySetInnerHTML={{ __html: s.quote_html }} />
         </div>
+      )}
+      {s.tags_l.length > 0 && (
+        <div className="story-tags">
+          {s.tags_l.map((g) => <span key={g}>{g}</span>)}
+        </div>
+      )}
+      {hasStory && (
+        <div className={"story-ba" + (open ? " open" : "")}>
+          {s.before_html && (
+            <div className="story-blk">
+              <div className="story-lbl">{s.tr.before}</div>
+              <div className="story-txt" dangerouslySetInnerHTML={{ __html: s.before_html }} />
+            </div>
+          )}
+          {open && s.insight_html && (
+            <div className="story-blk mid">
+              <div className="story-lbl">{s.tr.insight}</div>
+              <div className="story-txt" dangerouslySetInnerHTML={{ __html: s.insight_html }} />
+            </div>
+          )}
+          {s.after_html && (
+            <div className="story-blk after">
+              <div className="story-lbl">{s.tr.after}</div>
+              <div className="story-txt" dangerouslySetInnerHTML={{ __html: s.after_html }} />
+            </div>
+          )}
+        </div>
+      )}
+      {hasStory && canExpand && (
+        <button type="button" className="story-more" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          {open ? s.tr.less : s.tr.more}
+        </button>
       )}
       {who && <div className="who">{who}</div>}
     </div>

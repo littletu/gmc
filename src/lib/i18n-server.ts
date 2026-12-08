@@ -2,7 +2,7 @@ import "server-only";
 import { richStory } from "./rich";
 import * as OpenCC from "opencc-js";
 import type { Lang, UIStrings } from "./i18n";
-import { UI_BASE, INDUSTRY_EN, REGION_EN, SIZE_EN } from "./i18n";
+import { UI_BASE, INDUSTRY_EN, REGION_EN, SIZE_EN, TAG_EN, TAG_CN } from "./i18n";
 import type { SiteData } from "./data";
 import type { Story, DisplayStory } from "./types";
 
@@ -49,12 +49,20 @@ export function labelFor(lang: Lang, kind: "region" | "industry" | "size", v: st
 }
 
 export function localizeStories(stories: Story[], lang: Lang): DisplayStory[] {
+  const ui = getUI(lang);
+  const tr = { before: ui.cardBefore, insight: ui.cardInsight, after: ui.cardAfter, more: ui.cardMore, less: ui.cardLess };
+  const body = (v: string | null | undefined) => richStory(lang === "zh-cn" ? cn(v ?? "") : v ?? "");
   return stories.map((s) => ({
     ...s,
     company: lang === "zh-cn" ? cn(s.company) : s.company,
     person_name: lang === "zh-cn" ? cn(s.person_name) : s.person_name,
     person_title: lang === "zh-cn" ? cn(s.person_title) : s.person_title,
     quote: lang === "zh-cn" ? cn(s.quote) : s.quote,
+    before_html: body(s.story_before),
+    insight_html: body(s.story_insight),
+    after_html: body(s.story_after),
+    tags_l: (s.change_tags ?? []).map((g) => (lang === "en" ? TAG_EN[g] ?? g : lang === "zh-cn" ? TAG_CN[g] ?? g : g)),
+    tr,
     quote_html: richStory(lang === "zh-cn" ? cn(s.quote) : s.quote),
     region_l: labelFor(lang, "region", s.region),
     industry_l: labelFor(lang, "industry", s.industry),

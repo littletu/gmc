@@ -284,3 +284,21 @@ section[id] { scroll-margin-top: 0; }
 .fb-done { padding: 12px 0 4px; text-align: center; }
 .fb-done p { margin: 8px 0 20px; color: rgba(237,232,220,0.72); font-size: 15px; }
 @media (min-width: 560px) { .fb-bg { align-items: center; } .fb-sheet { border: 1px solid rgba(201,173,115,0.6); } }
+
+/* 學員故事：之前／之後 */
+.story-intro { margin: 4px 0 6px; padding: 12px 14px; font-size: 15px; line-height: 1.8; color: #4a463e; background: rgba(184,150,79,0.1); border-left: 3px solid #b8964f; }
+.field .hint { margin: -2px 0 8px; font-size: 14px; color: var(--mut-d); line-height: 1.6; }
+.field textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; line-height: 1.7; }
+.tagpick { display: flex; flex-wrap: wrap; gap: 8px; }
+.tagpick .tagopt { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid rgba(26,26,24,0.3); font-size: 16px; cursor: pointer; margin: 0; }
+.tagpick .tagopt input { width: 18px; height: 18px; margin: 0; }
+.story-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.story-tags span { padding: 3px 10px; font-size: 13px; letter-spacing: 0.06em; color: var(--gold-d); border: 1px solid var(--gold-d); }
+.story-ba { margin-top: 14px; display: grid; gap: 12px; }
+.story-blk { padding-left: 12px; border-left: 2px solid rgba(128,128,128,0.45); }
+.story-blk.after { border-left-color: var(--gold-d); }
+.story-lbl { font-size: 13px; letter-spacing: 0.12em; color: var(--gold-d); margin-bottom: 4px; }
+.story-txt { font-size: 15px; line-height: 1.8; }
+.story-txt p { margin: 0 0 0.5em; }
+.story-ba:not(.open) .story-txt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.story-more { margin-top: 10px; min-height: 44px; padding: 0 2px; font: inherit; font-size: 15px; color: var(--gold-d); background: none; border: 0; cursor: pointer; }

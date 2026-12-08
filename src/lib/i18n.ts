@@ -27,7 +27,7 @@ export type UIStrings = {
   // share page / form
   shareTitle: string; shareDesc: string;
   fCompany: string; fIndustryLbl: string; pleaseSelect: string; industryOtherPh: string; fRegionLbl: string; fSizeLbl: string;
-  fName: string; fWebsite: string; fWebsitePh: string; fEmail: string; fPersonTitle: string; fQuote: string; fQuotePh: string; fLogo: string; fConsent: string;
+  fName: string; fWebsite: string; fWebsitePh: string; fEmail: string; fPersonTitle: string; fQuote: string; fQuotePh: string; fStoryIntro: string; fBefore: string; fBeforeHint: string; fBeforePh: string; fInsight: string; fInsightHint: string; fInsightPh: string; fAfter: string; fAfterHint: string; fAfterPh: string; fTags: string; errStory: string; cardBefore: string; cardInsight: string; cardAfter: string; cardMore: string; cardLess: string; fLogo: string; fConsent: string;
   submit: string; submitting: string; doneMsg: string; backToSite: string;
   installTitle: string; installBody: string; installBtn: string; installLater: string; installIos: string; installShort: string; installQuick: string;
   fbOpen: string; fbTitle: string; fbDesc: string; fbKind: string; fbSuggest: string; fbBug: string; fbMsg: string; fbMsgPh: string; fbName: string; fbEmail: string; fbSend: string; fbCancel: string; fbOk: string; fbOkBody: string; fbClose: string; fbErr: string; fbEmpty: string;
@@ -56,7 +56,13 @@ const zhTw: UIStrings = {
   shareTitle: "分享您的企業與學習心得", shareDesc: "填寫後會先交由我們審核，通過才會刊登在網站上。",
   fCompany: "公司名稱 *", fIndustryLbl: "產業別", pleaseSelect: "請選擇", industryOtherPh: "請說明您的產業",
   fRegionLbl: "公司所在地區", fSizeLbl: "公司規模", fName: "姓名", fWebsite: "公司網站（選填，會公開）", fWebsitePh: "例如 www.example.com", fEmail: "Email（僅供審核聯絡，不會公開）", fPersonTitle: "職稱",
-  fQuote: "學習心得", fQuotePh: "學習後，您與公司有什麼改變？", fLogo: "公司 Logo 或照片（JPG / PNG / WebP，2MB 以內）",
+  fQuote: "想對新朋友說的一句話 *", fQuotePh: "用一句話，說出學習帶給您最大的改變",
+  fStoryIntro: "您的故事，會幫助下一位像您當時一樣的人。不用寫成就，寫您「怎麼轉變」就好；可以用暱稱，也可以省略不想公開的細節。",
+  fBefore: "遇見老師之前 *", fBeforeHint: "當時的人生或事業是什麼狀態？遇到過什麼困境？", fBeforePh: "例如：當時公司的狀況、您的心情、最讓您困擾的事…",
+  fInsight: "學習中的體悟（選填）", fInsightHint: "哪一堂課、哪一句話，讓您特別有感觸？", fInsightPh: "例如：某堂課的一個畫面、老師說過的一句話…",
+  fAfter: "學習之後的改變 *", fAfterHint: "思維、家庭、事業、待人處事，哪裡不一樣了？", fAfterPh: "例如：現在怎麼看事情、和家人或同事的相處、做決定的方式…",
+  fTags: "改變的面向（可複選）", errStory: "請填寫標示 * 的故事欄位：遇見老師之前、學習之後的改變、一句話",
+  cardBefore: "遇見老師之前", cardInsight: "學習中的體悟", cardAfter: "學習之後", cardMore: "閱讀完整故事", cardLess: "收合", fLogo: "公司 Logo 或照片（JPG / PNG / WebP，2MB 以內）",
   fConsent: "我同意將以上填寫的內容公開顯示在吳銘峰博士的介紹網站上。 *",
   submit: "送出分享", submitting: "送出中…", doneMsg: "已收到您的分享，謝謝！審核通過後會刊登在網站上。", backToSite: "回到網站",
   installTitle: "把 Dr.Wu 加入手機主畫面", installBody: "加入後，主畫面就會出現 Dr.Wu 圖示，一點就能打開，像 App 一樣方便。",
@@ -92,7 +98,13 @@ const en: UIStrings = {
   shareTitle: "Share Your Business & Learning Story", shareDesc: "Your submission will be reviewed before it is published on the site.",
   fCompany: "Company name *", fIndustryLbl: "Industry", pleaseSelect: "Please select", industryOtherPh: "Please describe your industry",
   fRegionLbl: "Country / region", fSizeLbl: "Company size", fName: "Name", fWebsite: "Company website (optional, shown publicly)", fWebsitePh: "e.g. www.example.com", fEmail: "Email (for review contact only, never shown publicly)", fPersonTitle: "Job title",
-  fQuote: "Your learning story", fQuotePh: "What has changed for you and your company since learning?", fLogo: "Company logo or photo (JPG / PNG / WebP, under 2MB)",
+  fQuote: "One sentence for newcomers *", fQuotePh: "In one sentence, the biggest change learning has brought you",
+  fStoryIntro: "Your story can help the next person who is where you once were. No need to list achievements — tell us how you changed. You may use a nickname and leave out details you'd rather not share.",
+  fBefore: "Before meeting Dr. Wu *", fBeforeHint: "What was your life or business like? What difficulties were you facing?", fBeforePh: "e.g. the state of your company, how you felt, what troubled you most…",
+  fInsight: "An insight along the way (optional)", fInsightHint: "Which class or which words struck you most?", fInsightPh: "e.g. a moment in a class, something Dr. Wu said…",
+  fAfter: "How you changed after learning *", fAfterHint: "Mindset, family, career, how you treat others — what is different now?", fAfterPh: "e.g. how you see things now, how you get along with family or colleagues, how you decide…",
+  fTags: "Areas of change (select any)", errStory: "Please fill in the required story fields: before, change after learning, and one sentence",
+  cardBefore: "Before meeting Dr. Wu", cardInsight: "An insight along the way", cardAfter: "After learning", cardMore: "Read the full story", cardLess: "Show less", fLogo: "Company logo or photo (JPG / PNG / WebP, under 2MB)",
   fConsent: "I agree to publicly display the information above on Dr. Wu's introduction website. *",
   submit: "Submit", submitting: "Submitting…", doneMsg: "Thank you! Your story has been received and will be published after review.", backToSite: "Back to the site",
   installTitle: "Add Dr.Wu to your home screen", installBody: "Once added, the Dr.Wu icon appears on your home screen — one tap to open, just like an app.",
@@ -137,3 +149,6 @@ export const SIZE_EN: Record<string, string> = {
   "1-10人": "1–10 employees", "11-50人": "11–50 employees", "51-100人": "51–100 employees",
   "101-500人": "101–500 employees", "501-1000人": "501–1,000 employees", "1000人以上": "1,000+ employees",
 };
+
+export const TAG_EN: Record<string, string> = { 思維: "Mindset", 家庭: "Family", 事業: "Career", 待人處事: "Relationships" };
+export const TAG_CN: Record<string, string> = { 思維: "思维", 家庭: "家庭", 事業: "事业", 待人處事: "待人处事" };

@@ -32,6 +32,10 @@ export type Story = {
   person_name: string;
   person_title: string;
   quote: string;
+  story_before: string;
+  story_insight: string;
+  story_after: string;
+  change_tags: string[];
   website: string;
   logo_url: string;
   consent: boolean;
@@ -80,7 +84,10 @@ export function safeVideoUrl(u: string | null | undefined): string | null {
   }
 }
 
-export type DisplayStory = Story & { quote_html: string; region_l: string; industry_l: string; size_l: string };
+export const CHANGE_TAGS = ["思維", "家庭", "事業", "待人處事"];
+
+export type StoryLabels = { before: string; insight: string; after: string; more: string; less: string };
+export type DisplayStory = Story & { before_html: string; insight_html: string; after_html: string; tags_l: string[]; tr: StoryLabels; quote_html: string; region_l: string; industry_l: string; size_l: string };
 
 /** 公司網站：只接受 http/https，沒寫開頭時補上 https://；不合格回傳 null */
 export function safeWebUrl(u: string | null | undefined): string | null {

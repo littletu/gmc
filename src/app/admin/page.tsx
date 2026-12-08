@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getBrowserClient, hasSupabase } from "@/lib/supabase";
-import { SIZES, REGIONS, INDUSTRIES, safeVideoUrl, type I18n } from "@/lib/types";
+import { SIZES, REGIONS, INDUSTRIES, CHANGE_TAGS, safeVideoUrl, type I18n } from "@/lib/types";
 import { LANGS, LANG_NAME, type Lang } from "@/lib/i18n";
 
 type Row = Record<string, string | number | boolean | null>;
@@ -802,7 +802,24 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
               <input type="checkbox" checked={!!r.show_home} onChange={(e) => edit(id, "show_home", e.target.checked)} />
               <span>在主頁顯示{r.status !== "published" ? "（需先上架才會出現）" : ""}</span>
             </label>
-            <div className="f"><label>學習心得</label><textarea value={String(r.quote ?? "")} onChange={(e) => edit(id, "quote", e.target.value)} /><HtmlPreview html={String(r.quote ?? "")} /></div>
+            <div className="f"><label>一句話（卡片上最醒目的金句）</label><textarea value={String(r.quote ?? "")} onChange={(e) => edit(id, "quote", e.target.value)} /><HtmlPreview html={String(r.quote ?? "")} /></div>
+            <div className="f"><label>遇見老師之前</label><textarea value={String(r.story_before ?? "")} onChange={(e) => edit(id, "story_before", e.target.value)} /></div>
+            <div className="f"><label>學習中的體悟（選填）</label><textarea value={String(r.story_insight ?? "")} onChange={(e) => edit(id, "story_insight", e.target.value)} /></div>
+            <div className="f"><label>學習之後的改變</label><textarea value={String(r.story_after ?? "")} onChange={(e) => edit(id, "story_after", e.target.value)} /></div>
+            <div className="f">
+              <label>改變的面向</label>
+              <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
+                {CHANGE_TAGS.map((g) => {
+                  const cur = ((r.change_tags as unknown as string[] | null) ?? []);
+                  return (
+                    <label key={g} style={{ display: "inline-flex", gap: 6, alignItems: "center", fontSize: 16 }}>
+                      <input type="checkbox" checked={cur.includes(g)} onChange={(e) => edit(id, "change_tags", (e.target.checked ? [...cur, g] : cur.filter((x) => x !== g)) as unknown as string)} />
+                      {g}
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
             <div className="actions">
               <button className="b ghost" onClick={() => save(id)}>儲存修改</button>
               {r.status !== "published" && <button className="b" onClick={() => setStatus(id, "published")}>上架</button>}

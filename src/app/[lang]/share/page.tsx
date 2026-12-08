@@ -41,7 +41,7 @@ export default async function SharePage({ params }: { params: Promise<{ lang: st
         <h1 className="h2">{t.shareTitle}</h1>
         <p style={{ margin: "14px 0 0", fontSize: 15, color: "var(--mut-d)" }}>{t.shareDesc}</p>
       </div>
-      <ShareForm t={t} labels={labels} homeHref={base || "/"} />
+      <ShareForm t={t} labels={labels} homeHref={base || "/"} lang={lang} />
     </div>
   );
 }

@@ -284,3 +284,8 @@ create policy feedback_admin on feedback for all
   using (is_admin()) with check (is_admin());
 
 alter table feedback add column if not exists name text not null default '';
+
+alter table stories add column if not exists story_before  text   not null default '' check (char_length(story_before)  <= 1000);
+alter table stories add column if not exists story_insight text   not null default '' check (char_length(story_insight) <= 1000);
+alter table stories add column if not exists story_after   text   not null default '' check (char_length(story_after)   <= 1000);
+alter table stories add column if not exists change_tags   text[] not null default '{}';
