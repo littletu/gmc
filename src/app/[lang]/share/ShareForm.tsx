@@ -3,15 +3,15 @@ import { track } from "@/lib/track";
 import { safeWebUrl } from "@/lib/types";
 import { useState } from "react";
 import { getBrowserClient, hasSupabase } from "@/lib/supabase";
-import { SIZES, REGIONS, INDUSTRIES, CHANGE_TAGS } from "@/lib/types";
-import { TAG_EN, TAG_CN, type UIStrings } from "@/lib/i18n";
+import { SIZES, REGIONS, INDUSTRIES } from "@/lib/types";
+import type { UIStrings } from "@/lib/i18n";
 
 const MAX_LOGO = 2 * 1024 * 1024;
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 type Labels = { region: Record<string, string>; industry: Record<string, string>; size: Record<string, string> };
 
-export default function ShareForm({ t, labels, homeHref, lang }: { t: UIStrings; labels: Labels; homeHref: string; lang: string }) {
+export default function ShareForm({ t, labels, homeHref, tagOpts }: { t: UIStrings; labels: Labels; homeHref: string; tagOpts: { value: string; label: string }[] }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -67,7 +67,7 @@ export default function ShareForm({ t, labels, homeHref, lang }: { t: UIStrings;
         story_before,
         story_insight: String(f.get("story_insight") || "").trim(),
         story_after,
-        change_tags: f.getAll("tags").map(String).filter((g) => CHANGE_TAGS.includes(g)),
+        change_tags: f.getAll("tags").map(String).filter((g) => tagOpts.some((o) => o.value === g)),
         logo_url,
         consent: true,
         status: "pending",
@@ -166,10 +166,10 @@ export default function ShareForm({ t, labels, homeHref, lang }: { t: UIStrings;
       <div className="field">
         <label>{t.fTags}</label>
         <div className="tagpick">
-          {CHANGE_TAGS.map((g) => (
-            <label key={g} className="tagopt">
-              <input type="checkbox" name="tags" value={g} />
-              <span>{lang === "en" ? TAG_EN[g] : lang === "zh-cn" ? TAG_CN[g] : g}</span>
+          {tagOpts.map((o) => (
+            <label key={o.value} className="tagopt">
+              <input type="checkbox" name="tags" value={o.value} />
+              <span>{o.label}</span>
             </label>
           ))}
         </div>

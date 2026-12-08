@@ -4,7 +4,8 @@ import * as OpenCC from "opencc-js";
 import type { Lang, UIStrings } from "./i18n";
 import { UI_BASE, INDUSTRY_EN, REGION_EN, SIZE_EN, TAG_EN, TAG_CN } from "./i18n";
 import type { SiteData } from "./data";
-import type { Story, DisplayStory } from "./types";
+import type { Story, DisplayStory, StoryTag } from "./types";
+import { CHANGE_TAGS } from "./types";
 
 // 繁體（台灣）→ 簡體（中國大陸）自動轉換；有在後台填寫簡中內容時，以填寫的為準
 const toCN = OpenCC.Converter({ from: "tw", to: "cn" });
@@ -48,7 +49,21 @@ export function labelFor(lang: Lang, kind: "region" | "industry" | "size", v: st
   return v;
 }
 
-export function localizeStories(stories: Story[], lang: Lang): DisplayStory[] {
+/** 改變面向：後台有設定就用後台的（含英文／簡中），沒有就用預設四個 */
+export function tagOptions(tags: StoryTag[], lang: Lang): { value: string; label: string }[] {
+  if (tags.length === 0) {
+    return CHANGE_TAGS.map((g) => ({ value: g, label: lang === "en" ? TAG_EN[g] ?? g : lang === "zh-cn" ? TAG_CN[g] ?? g : g }));
+  }
+  return tags.map((t) => ({ value: String(t.id), label: String(localizeRow(t as unknown as WithI18n & StoryTag, lang, ["name"]).name) }));
+}
+
+function tagLabel(tags: StoryTag[], token: string, lang: Lang): string {
+  const hit = tags.find((t) => String(t.id) === token || t.name === token);
+  if (hit) return String(localizeRow(hit as unknown as WithI18n & StoryTag, lang, ["name"]).name);
+  return lang === "en" ? TAG_EN[token] ?? token : lang === "zh-cn" ? TAG_CN[token] ?? cn(token) : token;
+}
+
+export function localizeStories(stories: Story[], lang: Lang, tags: StoryTag[] = []): DisplayStory[] {
   const ui = getUI(lang);
   const tr = { before: ui.cardBefore, insight: ui.cardInsight, after: ui.cardAfter, more: ui.cardMore, less: ui.cardLess };
   const body = (v: string | null | undefined) => richStory(lang === "zh-cn" ? cn(v ?? "") : v ?? "");
@@ -61,7 +76,7 @@ export function localizeStories(stories: Story[], lang: Lang): DisplayStory[] {
     before_html: body(s.story_before),
     insight_html: body(s.story_insight),
     after_html: body(s.story_after),
-    tags_l: (s.change_tags ?? []).map((g) => (lang === "en" ? TAG_EN[g] ?? g : lang === "zh-cn" ? TAG_CN[g] ?? g : g)),
+    tags_l: (s.change_tags ?? []).map((g) => tagLabel(tags, g, lang)),
     tr,
     quote_html: richStory(lang === "zh-cn" ? cn(s.quote) : s.quote),
     region_l: labelFor(lang, "region", s.region),
@@ -81,6 +96,6 @@ export function localizeSite(d: SiteData, lang: Lang): Omit<SiteData, "stories">
     values: d.values.map((r) => localizeRow(r, lang, ["title", "description"])),
     courses: d.courses.map((r) => localizeRow(r, lang, ["title", "description"])),
     partners: d.partners.map((r) => localizeRow(r, lang, ["name"])),
-    stories: localizeStories(d.stories, lang),
+    stories: localizeStories(d.stories, lang, d.tags),
   };
 }

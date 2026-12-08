@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Nav from "../../Nav";
 import LangSwitch from "../../LangSwitch";
 import StoriesBrowser from "./StoriesBrowser";
-import { loadPublishedStories } from "@/lib/data";
+import { loadPublishedStories, loadTags } from "@/lib/data";
 import { getUI, localizeStories, labelFor } from "@/lib/i18n-server";
 import { INDUSTRIES, REGIONS, SIZES } from "@/lib/types";
 import { isLang, pathFor, prefix, type Lang } from "@/lib/i18n";
@@ -25,7 +25,7 @@ export default async function StoriesPage({ params }: { params: Promise<{ lang: 
   const lang: Lang = raw;
   const t = getUI(lang);
   const { stories, error } = await loadPublishedStories();
-  const display = localizeStories(stories, lang);
+  const display = localizeStories(stories, lang, await loadTags());
   const order = {
     region: REGIONS as string[],
     industry: INDUSTRIES.map((i) => i.name),

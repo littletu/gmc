@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import LangSwitch from "../../LangSwitch";
 import ShareForm from "./ShareForm";
-import { getUI, labelFor } from "@/lib/i18n-server";
+import { getUI, labelFor, tagOptions } from "@/lib/i18n-server";
+import { loadTags } from "@/lib/data";
 import { INDUSTRIES, REGIONS, SIZES } from "@/lib/types";
 import { isLang, pathFor, prefix, type Lang } from "@/lib/i18n";
 
@@ -41,7 +42,7 @@ export default async function SharePage({ params }: { params: Promise<{ lang: st
         <h1 className="h2">{t.shareTitle}</h1>
         <p style={{ margin: "14px 0 0", fontSize: 15, color: "var(--mut-d)" }}>{t.shareDesc}</p>
       </div>
-      <ShareForm t={t} labels={labels} homeHref={base || "/"} lang={lang} />
+      <ShareForm t={t} labels={labels} homeHref={base || "/"} tagOpts={tagOptions(await loadTags(), lang)} />
     </div>
   );
 }

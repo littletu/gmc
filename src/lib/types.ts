@@ -86,6 +86,8 @@ export function safeVideoUrl(u: string | null | undefined): string | null {
 
 export const CHANGE_TAGS = ["思維", "家庭", "事業", "待人處事"];
 
+export type StoryTag = { id: number; name: string; sort: number; i18n?: I18n | null };
+
 export type StoryLabels = { before: string; insight: string; after: string; more: string; less: string };
 export type DisplayStory = Story & { before_html: string; insight_html: string; after_html: string; tags_l: string[]; tr: StoryLabels; quote_html: string; region_l: string; industry_l: string; size_l: string };
 

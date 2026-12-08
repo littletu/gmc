@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getBrowserClient, hasSupabase } from "@/lib/supabase";
-import { SIZES, REGIONS, INDUSTRIES, CHANGE_TAGS, safeVideoUrl, type I18n } from "@/lib/types";
+import { SIZES, REGIONS, INDUSTRIES, safeVideoUrl, type I18n } from "@/lib/types";
 import { LANGS, LANG_NAME, type Lang } from "@/lib/i18n";
 
 type Row = Record<string, string | number | boolean | null>;
@@ -17,6 +17,7 @@ const TABS = [
   { id: "values", label: "三個價值" },
   { id: "courses", label: "課程" },
   { id: "partners", label: "合作機構" },
+  { id: "story_tags", label: "改變面向" },
   { id: "stories", label: "學員分享" },
   { id: "feedback", label: "意見回饋" },
   { id: "admins", label: "管理員" },
@@ -489,6 +490,15 @@ const LISTS: Record<string, { table: string; fields: Field[]; blank: Row; hint?:
     ],
     blank: { name: "", sort: 99 },
   },
+  story_tags: {
+    table: "story_tags",
+    hint: "學員填寫分享時可勾選的「改變的面向」。改名、調整順序都會立刻套用到已勾選的分享，不需要重選。英文和簡體可用上方語言選單另外設定。",
+    fields: [
+      { key: "name", label: "面向名稱（例如：思維）" },
+      { key: "sort", label: "排序（小的在前）", type: "number", half: true },
+    ],
+    blank: { name: "", sort: 99 },
+  },
 };
 
 function ListEditor({ db, kind, notify }: { db: SupabaseClient; kind: string; notify: Notify }) {
@@ -591,6 +601,7 @@ const TRANS: Record<string, { table: string; single?: boolean; fields: TField[] 
   values: { table: "values", fields: [{ key: "title", label: "標題" }, { key: "description", label: "說明", area: true }] },
   courses: { table: "courses", fields: [{ key: "title", label: "課程名稱" }, { key: "description", label: "課程說明", area: true }] },
   partners: { table: "partners", fields: [{ key: "name", label: "機構名稱" }] },
+  story_tags: { table: "story_tags", fields: [{ key: "name", label: "面向名稱" }] },
 };
 const TRANS_TABS = Object.keys(TRANS);
 
@@ -660,6 +671,10 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [filter, setFilter] = useState<string>("all");
   const [kw, setKw] = useState("");
+  const [tagList, setTagList] = useState<{ id: number; name: string }[]>([]);
+  useEffect(() => {
+    db.from("story_tags").select("id,name").order("sort").order("id").then(({ data }) => setTagList((data as { id: number; name: string }[]) ?? []));
+  }, [db]);
   const [names, setNames] = useState<Record<string, string>>({}); // 已儲存的「公司名稱＋姓名」，編輯中的字不影響搜尋結果
   const [emails, setEmails] = useState<Record<string, string>>({});
   const load = useCallback(async () => {
@@ -809,12 +824,17 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
             <div className="f">
               <label>改變的面向</label>
               <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-                {CHANGE_TAGS.map((g) => {
+                {tagList.length === 0 && <span style={{ fontSize: 13, color: "var(--mut-d)" }}>還沒有面向，請先到「改變面向」分頁新增（或執行 migration-story-tags.sql）</span>}
+                {tagList.map((g) => {
                   const cur = ((r.change_tags as unknown as string[] | null) ?? []);
+                  const has = cur.includes(String(g.id)) || cur.includes(g.name); // 相容舊資料（直接存名稱）
                   return (
-                    <label key={g} style={{ display: "inline-flex", gap: 6, alignItems: "center", fontSize: 16 }}>
-                      <input type="checkbox" checked={cur.includes(g)} onChange={(e) => edit(id, "change_tags", (e.target.checked ? [...cur, g] : cur.filter((x) => x !== g)) as unknown as string)} />
-                      {g}
+                    <label key={g.id} style={{ display: "inline-flex", gap: 6, alignItems: "center", fontSize: 16 }}>
+                      <input type="checkbox" checked={has} onChange={(e) => {
+                        const rest = cur.filter((x) => x !== String(g.id) && x !== g.name);
+                        edit(id, "change_tags", (e.target.checked ? [...rest, String(g.id)] : rest) as unknown as string);
+                      }} />
+                      {g.name}
                     </label>
                   );
                 })}
