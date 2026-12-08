@@ -818,7 +818,7 @@ function StoriesEditor({ db, notify }: { db: SupabaseClient; notify: Notify }) {
               <span>在主頁顯示{r.status !== "published" ? "（需先上架才會出現）" : ""}</span>
             </label>
             <div className="f"><label>一句話（卡片上最醒目的金句）</label><textarea value={String(r.quote ?? "")} onChange={(e) => edit(id, "quote", e.target.value)} /><HtmlPreview html={String(r.quote ?? "")} /></div>
-            <div className="f"><label>遇見老師之前</label><textarea value={String(r.story_before ?? "")} onChange={(e) => edit(id, "story_before", e.target.value)} /></div>
+            <div className="f"><label>學習之前</label><textarea value={String(r.story_before ?? "")} onChange={(e) => edit(id, "story_before", e.target.value)} /></div>
             <div className="f"><label>學習中的體悟（選填）</label><textarea value={String(r.story_insight ?? "")} onChange={(e) => edit(id, "story_insight", e.target.value)} /></div>
             <div className="f"><label>學習之後的改變</label><textarea value={String(r.story_after ?? "")} onChange={(e) => edit(id, "story_after", e.target.value)} /></div>
             <div className="f">
