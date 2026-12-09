@@ -302,3 +302,22 @@ section[id] { scroll-margin-top: 0; }
 .story-txt p { margin: 0 0 0.5em; }
 .story-ba:not(.open) .story-txt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .story-more { margin-top: 10px; min-height: 44px; padding: 0 2px; font: inherit; font-size: 15px; color: var(--gold-d); background: none; border: 0; cursor: pointer; }
+
+/* 送出前預覽（可直接編輯） */
+.pv .card { position: relative; }
+.pv-edit { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 6px 8px; font: inherit; color: inherit; background: rgba(184,150,79,0.07); border: 1px dashed rgba(184,150,79,0.7); border-radius: 0; resize: none; overflow: hidden; line-height: inherit; }
+.pv-edit:focus { outline: 2px solid var(--gold-d); background: rgba(184,150,79,0.12); }
+textarea.pv-edit { font-size: 16px; }
+.pv .co.pv-edit { font-family: var(--serif); font-size: 18px; font-weight: 600; }
+.pv .q { display: flex; gap: 6px; align-items: flex-start; }
+.pv .q i { flex: none; }
+.pv .q .pv-edit { font-size: 17px; line-height: 1.7; }
+.pv .story-txt.pv-edit { font-size: 16px; line-height: 1.8; }
+.pv-tags button { min-height: 40px; padding: 0 12px; font: inherit; font-size: 14px; color: var(--gold-d); background: transparent; border: 1px dashed var(--gold-d); cursor: pointer; }
+.pv-tags button.on { background: var(--gold-d); color: #fff; border-style: solid; }
+.pv-who { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.pv-who .pv-edit, .pv-web { font-size: 16px; min-height: 44px; }
+.pv-web { margin-top: 8px; }
+.pv-actions { display: flex; gap: 10px; margin-top: 16px; }
+.pv-actions .btn { flex: 1; text-align: center; }
+.btn.ghost { background: transparent; }

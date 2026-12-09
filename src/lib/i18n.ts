@@ -27,7 +27,7 @@ export type UIStrings = {
   // share page / form
   shareTitle: string; shareDesc: string;
   fCompany: string; fIndustryLbl: string; pleaseSelect: string; industryOtherPh: string; fRegionLbl: string; fSizeLbl: string;
-  fName: string; fWebsite: string; fWebsitePh: string; fEmail: string; fPersonTitle: string; fQuote: string; fQuotePh: string; fStoryIntro: string; fBefore: string; fBeforeHint: string; fBeforePh: string; fInsight: string; fInsightHint: string; fInsightPh: string; fAfter: string; fAfterHint: string; fAfterPh: string; fTags: string; errStory: string; cardBefore: string; cardInsight: string; cardAfter: string; cardMore: string; cardLess: string; fLogo: string; fConsent: string;
+  fName: string; fWebsite: string; fWebsitePh: string; fEmail: string; fPersonTitle: string; fQuote: string; fQuotePh: string; fStoryIntro: string; fBefore: string; fBeforeHint: string; fBeforePh: string; fInsight: string; fInsightHint: string; fInsightPh: string; fAfter: string; fAfterHint: string; fAfterPh: string; fTags: string; errStory: string; cardBefore: string; cardInsight: string; cardAfter: string; cardMore: string; cardLess: string; pvTitle: string; pvHint: string; pvBack: string; pvConfirm: string; pvNext: string; fLogo: string; fConsent: string;
   submit: string; submitting: string; doneMsg: string; backToSite: string;
   installTitle: string; installBody: string; installBtn: string; installLater: string; installIos: string; installShort: string; installQuick: string;
   fbOpen: string; fbTitle: string; fbDesc: string; fbKind: string; fbSuggest: string; fbBug: string; fbMsg: string; fbMsgPh: string; fbName: string; fbEmail: string; fbSend: string; fbCancel: string; fbOk: string; fbOkBody: string; fbClose: string; fbErr: string; fbEmpty: string;
@@ -62,7 +62,8 @@ const zhTw: UIStrings = {
   fInsight: "學習中的體悟（選填）", fInsightHint: "哪一堂課、哪一句話，讓您特別有感觸？", fInsightPh: "例如：某堂課的一個畫面、老師說過的一句話…",
   fAfter: "學習之後的改變 *", fAfterHint: "思維、家庭、事業、待人處事，哪裡不一樣了？", fAfterPh: "例如：現在怎麼看事情、和家人或同事的相處、做決定的方式…",
   fTags: "改變的面向（可複選）", errStory: "請填寫標示 * 的故事欄位：學習之前、學習之後的改變、一句話",
-  cardBefore: "學習之前", cardInsight: "學習中的體悟", cardAfter: "學習之後", cardMore: "閱讀完整故事", cardLess: "收合", fLogo: "公司 Logo 或照片（JPG / PNG / WebP，2MB 以內）",
+  cardBefore: "學習之前", cardInsight: "學習中的體悟", cardAfter: "學習之後", cardMore: "閱讀完整故事", cardLess: "收合",
+  pvTitle: "預覽：這就是刊登後的樣子", pvHint: "點一下卡片上的文字就能直接修改。確認沒問題，再按「確認送出」。", pvBack: "返回表單", pvConfirm: "確認送出", pvNext: "預覽", fLogo: "公司 Logo 或照片（JPG / PNG / WebP，2MB 以內）",
   fConsent: "我同意將以上填寫的內容公開顯示在吳銘峰博士的介紹網站上。 *",
   submit: "送出分享", submitting: "送出中…", doneMsg: "已收到您的分享，謝謝！審核通過後會刊登在網站上。", backToSite: "回到網站",
   installTitle: "把 Dr.Wu 加入手機主畫面", installBody: "加入後，主畫面就會出現 Dr.Wu 圖示，一點就能打開，像 App 一樣方便。",
@@ -104,7 +105,8 @@ const en: UIStrings = {
   fInsight: "An insight along the way (optional)", fInsightHint: "Which class or which words struck you most?", fInsightPh: "e.g. a moment in a class, something Dr. Wu said…",
   fAfter: "How you changed after learning *", fAfterHint: "Mindset, family, career, how you treat others — what is different now?", fAfterPh: "e.g. how you see things now, how you get along with family or colleagues, how you decide…",
   fTags: "Areas of change (select any)", errStory: "Please fill in the required story fields: before, change after learning, and one sentence",
-  cardBefore: "Before learning", cardInsight: "An insight along the way", cardAfter: "After learning", cardMore: "Read the full story", cardLess: "Show less", fLogo: "Company logo or photo (JPG / PNG / WebP, under 2MB)",
+  cardBefore: "Before learning", cardInsight: "An insight along the way", cardAfter: "After learning", cardMore: "Read the full story", cardLess: "Show less",
+  pvTitle: "Preview: this is how it will look", pvHint: "Tap any text on the card to edit it. When it looks right, press “Confirm and send”.", pvBack: "Back to form", pvConfirm: "Confirm and send", pvNext: "Preview", fLogo: "Company logo or photo (JPG / PNG / WebP, under 2MB)",
   fConsent: "I agree to publicly display the information above on Dr. Wu's introduction website. *",
   submit: "Submit", submitting: "Submitting…", doneMsg: "Thank you! Your story has been received and will be published after review.", backToSite: "Back to the site",
   installTitle: "Add Dr.Wu to your home screen", installBody: "Once added, the Dr.Wu icon appears on your home screen — one tap to open, just like an app.",
