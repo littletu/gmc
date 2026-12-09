@@ -21,7 +21,7 @@ export default function ShareForm({ t, labels, homeHref, tagOpts }: { t: UIStrin
     e.preventDefault();
     setError("");
     const f = new FormData(e.currentTarget);
-    if (f.get("website")) return; // 防機器人欄位
+    if (f.get("hp_field")) return; // 防機器人欄位
     const company = String(f.get("company") || "").trim();
     const email = String(f.get("email") || "").trim();
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError(t.errEmail);
@@ -183,7 +183,7 @@ export default function ShareForm({ t, labels, homeHref, tagOpts }: { t: UIStrin
         <input id="logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp" style={{ color: "var(--mut-d)" }} />
       </div>
       <div className="hp" aria-hidden="true">
-        <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+        <label>Leave empty<input name="hp_field" tabIndex={-1} autoComplete="off" /></label>
       </div>
       <label className="check">
         <input type="checkbox" name="consent" />
